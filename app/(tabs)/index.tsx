@@ -14,8 +14,8 @@ import {
   Text,
   View,
 } from "react-native";
-import SoundTouchableOpacity from "../../components/SoundTouchableOpacity";
 import { SafeAreaView } from "react-native-safe-area-context";
+import SoundTouchableOpacity from "../../components/SoundTouchableOpacity";
 
 import { Navbar } from "../../components/navbar";
 import { Sidebar } from "../../components/sidebar";
@@ -168,15 +168,15 @@ export default function HomeScreen() {
           : "Keep it up!"
         : streak < 5
           ? language === "id"
-            ? "Makin konsisten! 🔥"
-            : "Getting consistent! 🔥"
+            ? "Makin konsisten!"
+            : "Getting consistent!"
           : streak < 7
             ? language === "id"
               ? "Hebat, jangan putus!"
               : "Great, don't stop!"
             : language === "id"
-              ? "Luar biasa! 🔥"
-              : "Amazing! 🔥";
+              ? "Luar biasa!"
+              : "Amazing!";
 
   if (loading) {
     return (
@@ -679,7 +679,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: 16,
   },
-  streakLeft: { flexDirection: "row", alignItems: "center", flex: 1, gap: 10, minWidth: 120 },
+  streakLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    gap: 10,
+    minWidth: 120,
+  },
   streakFlameWrap: { borderRadius: 12, padding: 4 },
   streakNumber: { fontSize: 20, fontWeight: "bold" },
   streakLabel: { fontSize: 12, marginTop: 1, flexShrink: 1 },

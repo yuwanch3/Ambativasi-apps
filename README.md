@@ -101,7 +101,14 @@ src/
 
 ## 📋 Changelog
 
-### v1.1.1 (terbaru)
+### v1.1.2 (terbaru)
+
+- 📝 **Teks di percakapan AI Chat bisa disalin**: teks pada jawaban AI maupun pesan sendiri kini bisa ditekan lama untuk diblok/dipilih, lalu memunculkan menu bawaan HP (Salin, Bagikan, Pilih Semua).
+- 🔗 **Tautan di chat langsung bisa diklik**: URL pada jawaban AI tampil **biru bergaris bawah** dan saat ditekan membuka halamannya lewat browser in-app (tab Chrome di Android / lembar Safari di iOS) — posisi percakapan tetap tersimpan karena aplikasi tidak tertutup.
+- 💙 **Jawaban terpilih warnanya biru**: opsi soal yang dipilih pada latihan soal & ujian di seluruh materi (Bahasa Jepang, Tajwid, Petrofisika, Chemical EOR) kini menampilkan warna biru menggantikan hijau, lebih seragam dengan tema aplikasi.
+- 🧹 **Perapian kecil**: ucapan streak di halaman Beranda tidak lagi memakai emoji 🔥, plus penataan impor dan format kode.
+
+### v1.1.1
 
 - 🎨 **Ikon Ambativasi diperbarui**: ikon baru kini digunakan pada loading/splash screen, halaman Login dan Register, serta ikon aplikasi Android.
 

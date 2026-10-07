@@ -135,7 +135,7 @@ function DraggableChip({ abjad, teks, onDropSuccess, dropZoneLayout, isUsed, isR
         { backgroundColor: colors.card, borderColor: colors.border },
         isDragging && [
           styles.chipKataActiveDrag,
-          { backgroundColor: colors.isDark ? "#064E3B" : "#DCFCE7" },
+          { backgroundColor: colors.isDark ? "#1E3A8A" : "#DBEAFE" },
         ],
         isReadOnly && { opacity: 0.6 },
       ]}
@@ -446,11 +446,17 @@ export default function SubUjianPetrofisika() {
           onPress={bersihkanJawabanDrag}
           style={[
             styles.dropZoneBox,
-            { backgroundColor: colors.isDark ? "#064E3B" : "#F0FDF4" },
+            { backgroundColor: colors.isDark ? "#1E3A8A" : "#EFF6FF" },
             userHasPicked && styles.dropZoneBoxIsi,
           ]}
         >
-          <Text style={[styles.dropZoneText, userHasPicked && { color: '#FFF' }]}>
+          <Text
+            style={[
+              styles.dropZoneText,
+              { color: colors.isDark ? "#93C5FD" : "#2563EB" },
+              userHasPicked && { color: "#FFF" },
+            ]}
+          >
             {userHasPicked && soalSaatIni?.pilihan 
               ? soalSaatIni.pilihan[(userHasPicked as string) as keyof typeof soalSaatIni.pilihan] 
               : (language === "id" ? " Tarik Ke Sini " : " Drag Here ")}
@@ -677,7 +683,7 @@ export default function SubUjianPetrofisika() {
                   style={[
                     styles.tombolOpsi,
                     { backgroundColor: colors.card, borderColor: colors.border },
-                    isSelected && [styles.opsiTerpilih, { backgroundColor: colors.isDark ? "#064E3B" : "#F0FDF4" }],
+                    isSelected && [styles.opsiTerpilih, { backgroundColor: colors.isDark ? "#1E3A8A" : "#EFF6FF" }],
                     wajibRTL && { flexDirection: 'row-reverse' },
                     isReadOnlyState && { opacity: 0.8 },
                   ]}
@@ -699,7 +705,7 @@ export default function SubUjianPetrofisika() {
                       styles.teksOpsiText,
                       { color: colors.text },
                       wajibRTL && styles.teksOpsiArab,
-                      isSelected && { fontWeight: "600", color: colors.isDark ? "#4ADE80" : "#16A34A" },
+                      isSelected && { fontWeight: "600", color: colors.isDark ? "#93C5FD" : "#1E40AF" },
                     ]}
                   >
                     {teksOpsi}
@@ -876,8 +882,8 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 16 },
   wrapperAngka: { paddingVertical: 4 },
   tombolAngka: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center", marginRight: 10, borderWidth: 1 },
-  angkaAktif: { backgroundColor: "#16A34A", borderColor: "#16A34A" },
-  angkaSudahDijawab: { backgroundColor: "#2563EB", borderColor: "#2563EB" },
+  angkaAktif: { backgroundColor: "#2563EB", borderColor: "#2563EB" },
+  angkaSudahDijawab: { backgroundColor: "#EA580C", borderColor: "#EA580C" },
   teksAngka: { fontSize: 14, fontWeight: "bold" },
   kartuSoal: { padding: 20, borderRadius: 16, marginBottom: 16, borderWidth: 1, elevation: 1 },
   kartuSoalArab: { borderColor: "#2563EB" },
@@ -885,9 +891,9 @@ const styles = StyleSheet.create({
   teksPertanyaan: { fontSize: 16, lineHeight: 24, fontWeight: "500" },
   teksPertanyaanArab: { fontSize: 22, textAlign: "right", lineHeight: 38, fontWeight: "600" },
   tombolOpsi: { flexDirection: "row", alignItems: "center", padding: 14, borderRadius: 12, marginBottom: 10, borderWidth: 1 },
-  opsiTerpilih: { borderColor: "#16A34A", borderWidth: 2 },
+  opsiTerpilih: { borderColor: "#2563EB", borderWidth: 2 },
   badgeAbjad: { width: 28, height: 28, borderRadius: 14, justifyContent: "center", alignItems: "center", marginRight: 12 },
-  badgeAbjadTerpilih: { backgroundColor: "#16A34A" },
+  badgeAbjadTerpilih: { backgroundColor: "#2563EB" },
   teksAbjad: { fontWeight: "bold", fontSize: 14 },
   teksOpsiText: { flex: 1, fontSize: 15 },
   teksOpsiArab: { fontSize: 19, textAlign: "right", paddingHorizontal: 10 },
@@ -899,16 +905,16 @@ const styles = StyleSheet.create({
   badgeTipeSoal: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
   txtTipeBadge: { fontSize: 10, fontWeight: 'bold' },
   dragTextRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', lineHeight: 40 },
-  dropZoneBox: { minWidth: 120, height: 38, borderWidth: 2, borderStyle: 'dashed', borderColor: '#16A34A', borderRadius: 8, justifyContent: 'center', alignItems: 'center', marginHorizontal: 6, paddingHorizontal: 10 },
-  dropZoneBoxIsi: { borderStyle: 'solid', backgroundColor: '#16A34A' },
-  dropZoneText: { fontSize: 14, fontWeight: 'bold', color: '#16A34A', textAlign: 'center' },
+  dropZoneBox: { minWidth: 120, height: 38, borderWidth: 2, borderStyle: 'dashed', borderColor: '#2563EB', borderRadius: 8, justifyContent: 'center', alignItems: 'center', marginHorizontal: 6, paddingHorizontal: 10 },
+  dropZoneBoxIsi: { borderStyle: 'solid', backgroundColor: '#2563EB' },
+  dropZoneText: { fontSize: 14, fontWeight: 'bold', color: '#2563EB', textAlign: 'center' },
   inputTeksBlank: { minWidth: 120, height: 38, borderWidth: 2, borderColor: '#2563EB', borderRadius: 8, paddingHorizontal: 10, fontSize: 14, fontWeight: 'bold', textAlign: 'center', marginHorizontal: 6 },
   dragDropWrapper: { flex: 1, paddingTop: 5, overflow: 'visible' },
   pilihKataLabel: { fontSize: 13, marginBottom: 10, fontStyle: 'italic', lineHeight: 18 },
   wordBankGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center', paddingTop: 10, overflow: 'visible' },
   chipKataDrag: { paddingVertical: 12, paddingHorizontal: 22, borderRadius: 12, borderWidth: 1, elevation: 2 },
   chipKataPlaceholder: { borderStyle: 'dashed', opacity: 0.4, elevation: 0 },
-  chipKataActiveDrag: { borderColor: '#16A34A', elevation: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 4.65, zIndex: 99999 },
+  chipKataActiveDrag: { borderColor: '#2563EB', elevation: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 4.65, zIndex: 99999 },
   txtChipKata: { fontSize: 15, fontWeight: 'bold' },
   fillBlankHintBox: { flexDirection: 'row', padding: 16, borderRadius: 12, borderWidth: 1, marginTop: 10 },
   fillBlankHintText: { flex: 1, fontSize: 13, lineHeight: 20 },

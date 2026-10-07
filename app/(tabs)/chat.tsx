@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as WebBrowser from "expo-web-browser";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -51,8 +52,97 @@ export default function ChatScreen() {
     clearHistory();
   };
 
+  // Pola URL. Menangkap https://... dan juga domain telanjang seperti
+  // www.contoh.com atau contoh.com/id yang sering muncul dari jawaban AI.
+  const URL_PATTERN = /(?:https?:\/\/|www\.)[^\s<>"']+|(?:\b[a-z0-9-]+\.)+(?:com|org|net|id|co|io|gov|edu|ac|or|me|app|dev|xyz|info|biz|web)\b\/[^\s<>"']*/gi;
+
+  // Kurung/bracket di dalam URL dianggap sah selama berpasangan,
+  // mis. https://id.wikipedia.org/wiki/Bumi_(astronomi) -> utuh.
+  const isBalanced = (value: string) => {
+    const openers = ["(", "[", "{"];
+    const closers = [")", "]", "}"];
+    const stack: string[] = [];
+    for (const char of value) {
+      const openIndex = openers.indexOf(char);
+      if (openIndex !== -1) {
+        stack.push(char);
+        continue;
+      }
+      const closeIndex = closers.indexOf(char);
+      if (closeIndex !== -1) {
+        if (stack.pop() !== openers[closeIndex]) return false;
+      }
+    }
+    return stack.length === 0;
+  };
+
+  // Pecah teks pesan menjadi potongan biasa dan potongan tautan,
+  // supaya tautan bisa diberi warna biru + onPress, sementara sisanya
+  // tetap satu kesatuan sehingga teks biasa tetap bisa diblokir.
+  const splitLinks = (text: string) => {
+    const parts: { text: string; isLink: boolean }[] = [];
+    let cursor = 0;
+    let match: RegExpExecArray | null;
+
+    URL_PATTERN.lastIndex = 0;
+    while ((match = URL_PATTERN.exec(text)) !== null) {
+      let url = match[0];
+      let tail = "";
+
+      // Buang tanda baca di ujung ("lihat https://contoh.com." -> titik bukan bagian URL)
+      while (url.length > 0 && /[.,;:!?]/.test(url[url.length - 1])) {
+        tail = url[url.length - 1] + tail;
+        url = url.slice(0, -1);
+      }
+      // Kurung penutup hanya dibuang bila di dalam URL tidak ada pasangannya.
+      while (
+        url.length > 0 &&
+        /[\)\]\}]/.test(url[url.length - 1]) &&
+        !isBalanced(url)
+      ) {
+        tail = url[url.length - 1] + tail;
+        url = url.slice(0, -1);
+      }
+      if (!url) continue;
+
+      if (match.index > cursor) {
+        parts.push({ text: text.slice(cursor, match.index), isLink: false });
+      }
+      parts.push({ text: url, isLink: true });
+      cursor = match.index + url.length;
+
+      if (tail) {
+        parts.push({ text: tail, isLink: false });
+        cursor += tail.length;
+      }
+    }
+
+    if (cursor < text.length) {
+      parts.push({ text: text.slice(cursor), isLink: false });
+    }
+    return parts;
+  };
+
+  const openLink = async (raw: string) => {
+    const url = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`;
+    try {
+      await WebBrowser.openBrowserAsync(url);
+    } catch {
+      // URL tidak valid -> diamkan, jangan sampai crash layar chat
+    }
+  };
+
   const renderMessage = ({ item }: { item: (typeof messages)[0] }) => {
     const isUser = item.role === "user";
+    // Gelembung user berwarna biru, jadi tautannya harus biru muda
+    // agar tetap terbaca; gelembung AI netral memakai biru tema.
+    const linkColor = isUser
+      ? colors.isDark
+        ? "#93C5FD"
+        : "#EFF6FF"
+      : colors.isDark
+        ? "#60A5FA"
+        : "#2563EB";
     return (
       <View style={[styles.messageRow, isUser ? styles.userRow : styles.aiRow]}>
         {!isUser && (
@@ -88,8 +178,24 @@ export default function ChatScreen() {
               styles.messageText,
               { color: isUser ? "#FFF" : colors.text },
             ]}
+            selectable
           >
-            {item.content}
+            {splitLinks(item.content).map((part, index) =>
+              part.isLink ? (
+                <Text
+                  key={index}
+                  onPress={() => openLink(part.text)}
+                  style={{
+                    color: linkColor,
+                    textDecorationLine: "underline",
+                  }}
+                >
+                  {part.text}
+                </Text>
+              ) : (
+                <Text key={index}>{part.text}</Text>
+              ),
+            )}
           </Text>
           <Text
             style={[
