@@ -24,7 +24,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
 
     steps:
       - name: Checkout
@@ -49,6 +49,9 @@ jobs:
           # Cukup platform-tools, sisanya sudah ada di runner.
           packages: platform-tools
 
+      - name: Cache Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Install dependencies
         run: npm ci
 
@@ -68,6 +71,19 @@ jobs:
 
       - name: Expo prebuild (Android)
         run: npx expo prebuild --platform android --no-install --clean
+
+      # Build release mengompilasi kode native per ABI. Empat ABI (termasuk x86
+      # untuk emulator) membuat build pertama melewati batas waktu runner,
+      # jadi hanya ABI yang dipakai HP sungguhan yang dibangun.
+      - name: Sesuaikan Gradle (memori dan ABI)
+        shell: bash
+        run: |
+          {
+            echo "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m"
+            echo "org.gradle.parallel=true"
+            echo "reactNativeArchitectures=arm64-v8a,armeabi-v7a"
+          } >> android/gradle.properties
+          echo "ABI: arm64-v8a, armeabi-v7a"
 
       # APK debug TIDAK standalone: JavaScript-nya diambil dari Metro/Expo Go.
       # Karena itu build selalu memakai assembleRelease agar hasilnya bisa
@@ -99,7 +115,7 @@ jobs:
 
       - name: Bangun APK release
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon --build-cache --stacktrace
 
       - name: Verifikasi APK standalone
         shell: bash
