@@ -5,14 +5,22 @@ Workflow: `.github/workflows/android.yml`.
 ## Cara menjalankan
 1. Buka repo `https://github.com/yuwanch3/Ambativasi-apps`.
 2. Tab **Actions** -> **Build Android APK** -> **Run workflow**.
-3. Isi versi (mis. `1.2.0`) atau kosongkan untuk memakai versi `app.json`.
+3. Isi versi (mis. `1.2.1`) atau kosongkan untuk memakai versi `app.json`.
 4. Setelah selesai, APK dan zip sumber ada di **Artifacts** dan di **Releases**:
-   - `Ambativasi-v1.2.0.apk`
-   - `Ambativasi-v1.2.0-source.zip`
+   - `Ambativasi-v1.2.1.apk`
+   - `Ambativasi-v1.2.1-source.zip`
 
-Alternatif: dorong tag `v1.2.0`; workflow otomatis membuat rilis dengan nama file yang sama.
+Alternatif: dorong tag `v1.2.1`; workflow otomatis membuat rilis dengan nama file yang sama.
 
 Keterangan rilis diambil dari `RELEASE_NOTES.md` di root repo. Perbarui file itu setiap kali versi naik agar isi rilis tetap mengikuti pola sebelumnya.
+
+## APK selalu standalone
+
+Workflow hanya membangun `assembleRelease`. APK debug tidak dipakai karena APK debug mengambil JavaScript dari Metro/Expo Go sehingga tidak bisa dibuka sendiri. Sebelum diunggah, APK diperiksa: bila `assets/index.android.bundle` tidak ada, build digagalkan.
+
+## Versi dan versionCode
+
+Naikkan `expo.version` dan `expo.android.versionCode` di `app.json` setiap rilis. Pola versionCode mengikuti versi: `1.2.1` menjadi `10201`, `1.2.2` menjadi `10202`. versionCode harus selalu naik agar APK bisa dipasang menimpa versi sebelumnya.
 
 ## Secrets untuk APK release bertanda tangan
 Tambahkan di **Settings -> Secrets and variables -> Actions**:
@@ -30,7 +38,7 @@ Membuat base64 di PowerShell:
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("release.keystore")) | Set-Clipboard
 ```
 
-Bila secrets belum diisi, workflow tetap membangun APK **debug** agar bisa diuji, dengan nama file yang sama. Log Actions akan memberi tahu mode yang dipakai.
+Bila secrets belum diisi, workflow tetap membangun APK release dan menandatanganinya dengan debug keystore bawaan template Expo. APK tetap standalone dan bisa dipasang, tetapi untuk distribusi resmi sebaiknya isi secrets agar tanda tangannya milik sendiri.
 
 ## Aturan
 - Jangan build APK di PC lokal.

@@ -69,20 +69,25 @@ jobs:
       - name: Expo prebuild (Android)
         run: npx expo prebuild --platform android --no-install --clean
 
-      - name: Tentukan mode signing
+      # APK debug TIDAK standalone: JavaScript-nya diambil dari Metro/Expo Go.
+      # Karena itu build selalu memakai assembleRelease agar hasilnya bisa
+      # dipasang dan dibuka tanpa Metro.
+      - name: Cek keystore rilis (opsional)
         id: signing
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "mode=release" >> "$GITHUB_OUTPUT"
+            echo "custom=true" >> "$GITHUB_OUTPUT"
+            echo "Memakai keystore rilis dari secrets."
           else
-            echo "mode=debug" >> "$GITHUB_OUTPUT"
+            echo "custom=false" >> "$GITHUB_OUTPUT"
+            echo "Secrets keystore kosong: APK rilis ditandatangani debug keystore bawaan template Expo. Tetap standalone."
           fi
 
-      - name: Siapkan signing release
-        if: steps.signing.outputs.mode == 'release'
+      - name: Siapkan signing release (bila secrets diisi)
+        if: steps.signing.outputs.custom == 'true'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -93,25 +98,23 @@ jobs:
           node scripts/ci-configure-signing.js
 
       - name: Bangun APK release
-        if: ${{ steps.signing.outputs.mode == 'release' }}
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Bangun APK debug (hanya bila secrets signing belum diisi)
-        if: ${{ steps.signing.outputs.mode != 'release' }}
-        working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Verifikasi APK standalone
+        shell: bash
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          unzip -l "$APK" | grep -q "assets/index.android.bundle" \
+            || { echo "GAGAL: bundle JavaScript tidak ada di APK"; exit 1; }
+          echo "OK: bundle JavaScript ada di dalam APK."
 
       - name: Siapkan nama file APK
         shell: bash
         run: |
           VERSION="${{ steps.version.outputs.version }}"
           mkdir -p dist
-          if [ "${{ steps.signing.outputs.mode }}" = "release" ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk "dist/Ambativasi-v${VERSION}.apk"
-          else
-            cp android/app/build/outputs/apk/debug/app-debug.apk "dist/Ambativasi-v${VERSION}.apk"
-          fi
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/Ambativasi-v${VERSION}.apk"
           echo "APK: dist/Ambativasi-v${VERSION}.apk"
 
       - name: Siapkan zip sumber

@@ -2,7 +2,7 @@
 
 **Ambativasi** adalah aplikasi mobile belajar yang menggabungkan **materi pembelajaran**, **latihan soal (ujian)**, dan **latihan membaca Al-Qur'an berbasis suara** dalam satu platform. Dibangun dengan **React Native (Expo SDK 54)** dan memanfaatkan **backend API + database terpusat** sehingga progres belajar tersinkron di semua perangkat. Tampilan memakai sistem desain **Tinta** dengan mode terang dan gelap.
 
-> **Versi saat ini:** 1.2.0 · Package: `org.misa.ambativasi`
+> **Versi saat ini:** 1.2.1 · Package: `org.misa.ambativasi`
 
 ---
 
@@ -78,9 +78,11 @@ npm run lint
 Build APK hanya dilakukan lewat **GitHub Actions**, bukan di PC lokal:
 
 - Buka **Actions → Build Android APK → Run workflow**, atau
-- Dorong tag versi, misalnya `git tag v1.2.0 && git push origin v1.2.0`.
+- Dorong tag versi, misalnya `git tag v1.2.1 && git push origin v1.2.1`.
 
 Hasil build berupa `Ambativasi-v<versi>.apk` dan `Ambativasi-v<versi>-source.zip` yang diunggah ke GitHub Release.
+
+Workflow selalu membangun **APK release** yang berdiri sendiri (bundle JavaScript ikut di dalam APK), sehingga tidak butuh Metro atau Expo Go. Bila secrets keystore belum diisi, APK ditandatangani dengan debug keystore bawaan template Expo; isi secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, dan `ANDROID_KEY_PASSWORD` bila ingin tanda tangan rilis sendiri.
 
 ---
 
@@ -118,7 +120,13 @@ src/
 
 ## Changelog
 
-### v1.2.0 (terbaru)
+### v1.2.1 (terbaru)
+
+- **APK sekarang standalone**: build memakai APK release dengan bundle JavaScript di dalamnya, sehingga aplikasi bisa dipasang dan dibuka langsung tanpa Metro atau Expo Go.
+- **Perbaikan workflow build**: build tidak lagi jatuh ke APK debug saat secrets keystore kosong, dan hasil APK diperiksa otomatis agar bundle JavaScript benar-benar ada.
+- **versionCode Android** ditambahkan dengan pola `1.2.1` menjadi `10201` agar pembaruan APK bisa dipasang menimpa versi sebelumnya.
+
+### v1.2.0
 
 - **Redesain total sistem Tinta** pada seluruh aplikasi: latar kertas, tinta, aksen vermilion, tipografi Bricolage Grotesque, Figtree, dan Zen Maru Gothic, serta dukungan mode gelap.
 - **Seluruh layar diperbarui** mengikuti alur baru: Beranda, Belajar, Jalur, Baca ringkasan, PDF, video, Soal, Hasil, Bahas jawaban, Tilawah, Pilih surah, Peringkat, Tanya Amba, Saya, Pengaturan, Ubah profil, Bagikan progres, Mulai uji, Statistik, Ubah email, Ubah kata sandi, Pengingat belajar, Pusat bantuan, Kebijakan dan syarat, serta layar autentikasi.
