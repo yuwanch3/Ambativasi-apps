@@ -18,6 +18,7 @@ import { setUnauthorizedHandler } from "../src/services/apiClient";
 import { clearSessionUser, getSessionUser } from "../src/services/sessionStore";
 import { migrateLegacyToken } from "../src/services/tokenStorage";
 import { useSession } from "../src/hooks/useSession";
+import { keLogin } from "../src/utils/navigasi";
 import ErrorBoundary from "../components/ErrorBoundary";
 
 // --- IMPORT TEMA GLOBAL & CONTEXT ---
@@ -98,7 +99,7 @@ function RootLayoutNav() {
       if (loggingOut.current) return;
       loggingOut.current = true;
       clearSessionUser().finally(() => {
-        router.replace("/auth/login");
+        keLogin(router);
         loggingOut.current = false;
       });
     });
@@ -123,7 +124,7 @@ function RootLayoutNav() {
   const menungguRedirect = !sesiMemuat && !user && !diAuth;
   useEffect(() => {
     if (menungguRedirect) {
-      router.replace("/auth/login");
+      keLogin(router);
     }
   }, [menungguRedirect, router]);
 
@@ -136,7 +137,7 @@ function RootLayoutNav() {
       }}
     >
       <Stack
-        initialRouteName="auth/login"
+        initialRouteName="(tabs)"
         screenOptions={{ headerShown: false }}
       >
         {/* Halaman Auth */}

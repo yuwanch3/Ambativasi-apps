@@ -6,6 +6,7 @@ import { AuthFrame } from "../../components/auth/AuthFrame";
 import { Icon, InkButton, InkInput } from "../../components/ink";
 import { simpanKataSandiBaru } from "../../src/services/authApi";
 import { useInk } from "../../src/theme";
+import { keLogin } from "../../src/utils/navigasi";
 
 const MIN_SANDI = 8;
 
@@ -36,7 +37,7 @@ export default function KataSandiBaruScreen() {
     try {
       const pesan = await simpanKataSandiBaru(email, sandi, token);
       setSukses(pesan);
-      setTimeout(() => router.replace("/auth/login"), 1500);
+      setTimeout(() => keLogin(router), 1500);
     } catch (error) {
       setGalat(error instanceof Error ? error.message : "Kata sandi gagal diperbarui.");
     } finally {

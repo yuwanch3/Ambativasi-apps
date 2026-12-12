@@ -156,7 +156,7 @@ export default function BerandaScreen() {
         >
           <Text style={{ color: palette.ink, fontFamily: font.display, fontSize: 22 }}>Pelajaranmu</Text>
           <InkPressable
-            onPress={() => router.push("/belajar")}
+            onPress={() => router.navigate("/belajar")}
             accessibilityLabel="Semua pelajaran"
             style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 44 }}
           >

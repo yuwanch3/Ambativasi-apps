@@ -273,7 +273,7 @@ export default function BacaScreen() {
           variant="ghost"
           icon="message-square"
           onPress={() =>
-            router.push({
+            router.navigate({
               pathname: "/chat",
               params: {
                 mapel: mapel.id,

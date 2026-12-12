@@ -15,6 +15,7 @@ import { masuk } from "../../src/services/authApi";
 import { saveSessionUser } from "../../src/services/sessionStore";
 import { setAuthToken } from "../../src/services/tokenStorage";
 import { useInk } from "../../src/theme";
+import { gantiBersih } from "../../src/utils/navigasi";
 
 type StatusServer = "memeriksa" | "online" | "offline";
 
@@ -57,7 +58,7 @@ export default function MasukScreen() {
       const hasil = await masuk(email.trim(), sandi);
       if (hasil.token) await setAuthToken(hasil.token);
       await saveSessionUser(hasil.user);
-      router.replace("/(tabs)");
+      gantiBersih(router, "/(tabs)");
     } catch (error) {
       setGalat(error instanceof Error ? error.message : "Gagal masuk.");
     } finally {

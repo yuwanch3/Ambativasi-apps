@@ -6,6 +6,7 @@ import { AuthFrame } from "../../components/auth/AuthFrame";
 import { Icon, InkButton, InkInput, InkPressable } from "../../components/ink";
 import { lupaKataSandi } from "../../src/services/authApi";
 import { useInk } from "../../src/theme";
+import { kembaliAtau } from "../../src/utils/navigasi";
 
 export default function LupaKataSandiScreen() {
   const { palette, font } = useInk();
@@ -15,7 +16,7 @@ export default function LupaKataSandiScreen() {
   const [galat, setGalat] = useState<string | null>(null);
   const [sukses, setSukses] = useState<string | null>(null);
 
-  const kembali = () => router.replace("/auth/login");
+  const kembali = () => kembaliAtau(router, "/auth/login");
 
   const submit = async () => {
     setGalat(null);

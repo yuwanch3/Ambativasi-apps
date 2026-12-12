@@ -2,7 +2,7 @@
 
 **Ambativasi** adalah aplikasi mobile belajar yang menggabungkan **materi pembelajaran**, **latihan soal (ujian)**, dan **latihan membaca Al-Qur'an berbasis suara** dalam satu platform. Dibangun dengan **React Native (Expo SDK 54)** dan memanfaatkan **backend API + database terpusat** sehingga progres belajar tersinkron di semua perangkat. Tampilan memakai sistem desain **Tinta** dengan mode terang dan gelap.
 
-> **Versi saat ini:** 1.2.2 · Package: `org.misa.ambativasi`
+> **Versi saat ini:** 1.2.3 · Package: `org.misa.ambativasi`
 
 ---
 
@@ -120,7 +120,16 @@ src/
 
 ## Changelog
 
-### v1.2.2 (terbaru)
+### v1.2.3 (terbaru)
+
+- **Riwayat layar tidak menumpuk lagi**: pindah ke tab Belajar dari Beranda kini memakai navigasi tab, bukan menumpuk layar baru di atas tab. Sebelumnya pola ini membuat rute tab yang sama bertumpuk dan tombol back memutar ulang halaman lama.
+- **Selesai sesi kembali dengan memangkas riwayat**: tombol "Selesai" pada layar hasil kini memakai `dismissTo`, sehingga soal, hasil, dan pembahasan ditutup sekaligus menuju daftar seri.
+- **Login dan logout membersihkan riwayat**: setelah masuk, riwayat layar auth dibuang; setelah keluar, seluruh layar lama ditutup dan aplikasi kembali ke layar Masuk. Tombol back di Beranda kini keluar dari aplikasi, bukan membuka layar sebelumnya.
+- **Layar auth tidak bertumpuk**: daftar, lupa kata sandi, dan kata sandi baru kembali dengan `back` bila memungkinkan, atau mengganti layar bila dibuka langsung.
+- **Rute awal tab**: aplikasi memakai `(tabs)` sebagai rute awal, sehingga aplikasi yang dibuka dengan sesi aktif tidak menyisakan layar Masuk di bawah Beranda.
+- **Tanya Amba dari materi** memakai navigasi tab (`navigate`) agar tidak membuat salinan tab baru.
+
+### v1.2.2
 
 - **Perbaikan layar putih setelah Beranda tampil**: data progres dari server kini diperiksa bentuknya sebelum dipakai, dan pembacaan `progres.mapel` dibuat aman bila server membalas objek error. Sebelumnya balasan `{status:"error"}` tanpa field `mapel` memicu `TypeError` dan seluruh tampilan dilepas menjadi putih.
 - **Wajib masuk sebelum memakai aplikasi**: aplikasi sekarang mengarahkan ke layar Masuk ketika belum ada sesi, sehingga Beranda tidak lagi memanggil API dengan token kosong.

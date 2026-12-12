@@ -6,6 +6,7 @@ import { AuthFrame } from "../../components/auth/AuthFrame";
 import { Icon, InkButton, InkInput, InkPressable, Mascot } from "../../components/ink";
 import { daftarAkun } from "../../src/services/authApi";
 import { useInk } from "../../src/theme";
+import { keLogin, kembaliAtau } from "../../src/utils/navigasi";
 
 const MIN_SANDI = 8;
 
@@ -39,7 +40,7 @@ export default function DaftarScreen() {
     try {
       const pesan = await daftarAkun(username.trim(), email.trim(), sandi);
       setSukses(pesan);
-      setTimeout(() => router.replace("/auth/login"), 1200);
+      setTimeout(() => keLogin(router), 1200);
     } catch (error) {
       setGalat(error instanceof Error ? error.message : "Pendaftaran gagal.");
     } finally {
@@ -128,7 +129,7 @@ export default function DaftarScreen() {
           Sudah punya akun?
         </Text>
         <InkPressable
-          onPress={() => router.replace("/auth/login")}
+          onPress={() => kembaliAtau(router, "/auth/login")}
           accessibilityLabel="Masuk ke akun"
           style={{ minHeight: 44, justifyContent: "center" }}
         >

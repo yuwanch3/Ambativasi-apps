@@ -1,9 +1,10 @@
-## Ambativasi v1.2.2
+## Ambativasi v1.2.3
 
-- **Perbaikan layar putih**: setelah Beranda tampil, aplikasi bisa berubah putih dan tidak bisa disentuh karena data progres dari server tidak sesuai bentuk lalu memicu `TypeError`. Data kini diperiksa sebelum dipakai, dan tampilan tidak lagi dilepas saat ada kesalahan.
-- **Wajib masuk dulu**: bila belum ada sesi, aplikasi langsung membuka layar Masuk, sehingga Beranda tidak memanggil API dengan token kosong.
-- **Splash menunggu sesi**: splash baru ditutup setelah status login diketahui, jadi tidak ada kedipan Beranda sebelum pindah ke layar Masuk.
-- **Layar darurat**: kesalahan render menampilkan pesan dan tombol "Coba lagi", bukan layar putih tanpa keterangan.
-- **Server**: endpoint progres, statistik, aktivitas, tandai baca, catat sesi, catat tilawah, dan impor progres kini membalas HTTP 401 saat sesi tidak valid.
+- **Riwayat layar tidak menumpuk lagi**: pindah dari Beranda ke tab Belajar sekarang berpindah tab, bukan menumpuk tab baru. Tombol back tidak lagi memutar ulang halaman yang sudah dilewati.
+- **Selesai sesi memangkas riwayat**: tombol "Selesai" di layar hasil menutup soal, hasil, dan pembahasan sekaligus, lalu kembali ke daftar seri.
+- **Login dan logout bersih**: riwayat layar auth dibuang setelah masuk; setelah keluar seluruh layar lama ditutup dan kembali ke layar Masuk.
+- **Back di Beranda keluar dari aplikasi**, sesuai perilaku aplikasi Android pada umumnya.
+- **Tanya Amba dari halaman materi** berpindah ke tab Tanya tanpa membuat salinan tab.
+- Perbaikan layar putih dan gerbang sesi dari 1.2.2 tetap berlaku.
 
-APK dan source ZIP tersedia di bawah. Pasang versi ini menimpa 1.2.1.
+APK dan source ZIP tersedia di bawah. Pasang versi ini menimpa 1.2.2.

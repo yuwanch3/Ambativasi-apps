@@ -100,7 +100,9 @@ export default function HasilScreen() {
 
   const selesai = async () => {
     await clearQuizResult();
-    router.replace(`/belajar/${meta.mapel}`);
+    // Kembali ke daftar seri mapel dengan memangkas riwayat, bukan menumpuk
+    // layar baru di atas soal dan hasil.
+    router.dismissTo(`/belajar/${meta.mapel}`);
   };
 
   return (

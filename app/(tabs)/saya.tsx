@@ -18,6 +18,7 @@ import { clearSessionUser } from "../../src/services/sessionStore";
 import { useInk } from "../../src/theme";
 import { fotoProfil } from "../../src/utils/foto";
 import { levelInfo } from "../../src/utils/learning";
+import { keLogin } from "../../src/utils/navigasi";
 
 export default function SayaScreen() {
   const { palette, font } = useInk();
@@ -50,7 +51,7 @@ export default function SayaScreen() {
   const keluar = async () => {
     setDialogKeluar(false);
     await clearSessionUser();
-    router.replace("/auth/login");
+    keLogin(router);
   };
 
   return (
