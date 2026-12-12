@@ -18,6 +18,10 @@ Keterangan rilis diambil dari `RELEASE_NOTES.md` di root repo. Perbarui file itu
 
 Workflow hanya membangun `assembleRelease`. APK debug tidak dipakai karena APK debug mengambil JavaScript dari Metro/Expo Go sehingga tidak bisa dibuka sendiri. Sebelum diunggah, APK diperiksa: bila `assets/index.android.bundle` tidak ada, build digagalkan.
 
+## Cakupan perangkat
+
+Build release mengompilasi kode native per ABI. Workflow membatasi `reactNativeArchitectures=arm64-v8a,armeabi-v7a` agar build selesai dalam batas waktu runner; ABI emulator (`x86`, `x86_64`) tidak ikut karena tidak dipakai di HP. `gradle/actions/setup-gradle` menyimpan cache Gradle antar build sehingga build berikutnya lebih cepat.
+
 ## Versi dan versionCode
 
 Naikkan `expo.version` dan `expo.android.versionCode` di `app.json` setiap rilis. Pola versionCode mengikuti versi: `1.2.1` menjadi `10201`, `1.2.2` menjadi `10202`. versionCode harus selalu naik agar APK bisa dipasang menimpa versi sebelumnya.
