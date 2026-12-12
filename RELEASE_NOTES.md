@@ -1,7 +1,9 @@
-## Ambativasi v1.2.1
+## Ambativasi v1.2.2
 
-- **APK kini standalone**: build memakai APK release dengan bundle JavaScript di dalamnya, jadi aplikasi bisa dipasang dan dibuka langsung tanpa Metro atau Expo Go. Versi 1.2.0 yang beredar sebelumnya adalah APK debug yang masih membutuhkan server pengembangan, jangan dipakai.
-- **Perbaikan workflow build**: build tidak lagi turun ke APK debug ketika secrets keystore kosong, dan hasil APK diverifikasi otomatis agar bundle JavaScript benar-benar tertanam.
-- **versionCode Android** memakai pola versi, `1.2.1` menjadi `10201`, supaya pembaruan APK dapat dipasang menimpa versi lama.
+- **Perbaikan layar putih**: setelah Beranda tampil, aplikasi bisa berubah putih dan tidak bisa disentuh karena data progres dari server tidak sesuai bentuk lalu memicu `TypeError`. Data kini diperiksa sebelum dipakai, dan tampilan tidak lagi dilepas saat ada kesalahan.
+- **Wajib masuk dulu**: bila belum ada sesi, aplikasi langsung membuka layar Masuk, sehingga Beranda tidak memanggil API dengan token kosong.
+- **Splash menunggu sesi**: splash baru ditutup setelah status login diketahui, jadi tidak ada kedipan Beranda sebelum pindah ke layar Masuk.
+- **Layar darurat**: kesalahan render menampilkan pesan dan tombol "Coba lagi", bukan layar putih tanpa keterangan.
+- **Server**: endpoint progres, statistik, aktivitas, tandai baca, catat sesi, catat tilawah, dan impor progres kini membalas HTTP 401 saat sesi tidak valid.
 
-APK dan source ZIP tersedia di bawah. Pasang versi ini dan hapus APK 1.2.0 yang lama.
+APK dan source ZIP tersedia di bawah. Pasang versi ini menimpa 1.2.1.

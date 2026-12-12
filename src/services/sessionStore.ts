@@ -31,6 +31,15 @@ export function subscribeSession(fn: Listener): () => void {
   };
 }
 
+/** Nilai sesi yang sudah dibaca dari AsyncStorage (untuk render pertama). */
+export function getCachedSessionUser(): SessionUser | null {
+  return loaded ? cached : null;
+}
+
+export function isSessionLoaded(): boolean {
+  return loaded;
+}
+
 export async function getSessionUser(): Promise<SessionUser | null> {
   if (loaded) return cached;
   try {

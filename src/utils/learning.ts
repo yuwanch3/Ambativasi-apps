@@ -22,8 +22,8 @@ export function seriProgres(
   seriId: string,
 ): SeriProgres {
   if (!progres) return KOSONG;
-  const mapel = progres.mapel.find((item) => item.mapel === mapelId);
-  const seri = mapel?.seri.find((item) => item.seri === seriId);
+  const mapel = progres.mapel?.find((item) => item.mapel === mapelId);
+  const seri = mapel?.seri?.find((item) => item.seri === seriId);
   if (!seri) return KOSONG;
   return {
     baca: seri.baca,
@@ -170,7 +170,7 @@ export function fokusBagian(mapel: Mapel, seri: Seri, bagianId?: string) {
 }
 
 export function progresSeri(progres: ProgresResponse | null, mapelId: string): ProgresSeri[] {
-  return progres?.mapel.find((item) => item.mapel === mapelId)?.seri ?? [];
+  return progres?.mapel?.find((item) => item.mapel === mapelId)?.seri ?? [];
 }
 
 /** XP per level dipakai Peringkat, Saya, dan Bagikan progres. */

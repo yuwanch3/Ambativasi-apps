@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 
-import { getSessionUser, subscribeSession, SessionUser } from "../services/sessionStore";
+import {
+  getCachedSessionUser,
+  getSessionUser,
+  isSessionLoaded,
+  subscribeSession,
+  SessionUser,
+} from "../services/sessionStore";
 import { imporProgresLama } from "../utils/imporProgresLama";
 
 /** Sesi pengguna (tanpa token) dengan pembaruan otomatis setelah login/logout. */
 export function useSession() {
-  const [user, setUser] = useState<SessionUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<SessionUser | null>(() => getCachedSessionUser());
+  const [loading, setLoading] = useState(() => !isSessionLoaded());
 
   useEffect(() => {
     let active = true;
@@ -44,6 +50,13 @@ export function useProgres() {
       setError(null);
       await imporProgresLama();
       const next = await import("../services/progressApi").then((m) => m.getProgres());
+      // Server bisa membalas 200 dengan objek error (mis. sesi tidak valid).
+      // Tanpa validasi bentuk, layar yang memanggil .find() akan melempar
+      // TypeError dan seluruh tampilan jadi kosong.
+      if (!next || next.success !== true || !Array.isArray(next.mapel)) {
+        const pesan = (next as { message?: string } | null)?.message;
+        throw new Error(pesan || "Data progres tidak valid.");
+      }
       if (mounted.current) setData(next);
     } catch (e) {
       if (mounted.current) {

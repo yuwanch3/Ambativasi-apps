@@ -1,4 +1,4 @@
-import { Stack, useRouter } from "expo-router";
+import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -15,8 +15,10 @@ import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 
 import { setUnauthorizedHandler } from "../src/services/apiClient";
-import { clearSessionUser } from "../src/services/sessionStore";
+import { clearSessionUser, getSessionUser } from "../src/services/sessionStore";
 import { migrateLegacyToken } from "../src/services/tokenStorage";
+import { useSession } from "../src/hooks/useSession";
+import ErrorBoundary from "../components/ErrorBoundary";
 
 // --- IMPORT TEMA GLOBAL & CONTEXT ---
 import {
@@ -36,7 +38,7 @@ import Toast, { BaseToast, ErrorToast } from "react-native-toast-message";
 // --- IMPORT UNTUK NAVIGASI BAR & SYSTEM UI ANDROID ---
 import * as NavigationBar from "expo-navigation-bar";
 import * as SystemUI from "expo-system-ui";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Platform, View } from "react-native";
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -85,7 +87,10 @@ const toastConfig = {
 function RootLayoutNav() {
   const { colors } = useTheme();
   const router = useRouter();
+  const segments = useSegments();
+  const { user, loading: sesiMemuat } = useSession();
   const loggingOut = useRef(false);
+  const diAuth = segments[0] === "auth";
 
   // 401 dari apiClient: bersihkan sesi lalu kembali ke layar Masuk.
   useEffect(() => {
@@ -112,8 +117,24 @@ function RootLayoutNav() {
     }
   }, [colors.isDark, colors.background]);
 
+  // Tanpa sesi, arahkan ke layar Masuk. Stack tetap terpasang agar router
+  // tidak dipanggil sebelum root layout siap; isinya disembunyikan sebentar
+  // supaya Beranda tidak sempat berkedip.
+  const menungguRedirect = !sesiMemuat && !user && !diAuth;
+  useEffect(() => {
+    if (menungguRedirect) {
+      router.replace("/auth/login");
+    }
+  }, [menungguRedirect, router]);
+
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        opacity: menungguRedirect ? 0 : 1,
+      }}
+    >
       <Stack
         initialRouteName="auth/login"
         screenOptions={{ headerShown: false }}
@@ -163,23 +184,39 @@ export default function RootLayout() {
     migrateLegacyToken();
   }, []);
 
+  // Sesi dibaca sekali di awal supaya splash baru ditutup setelah status login
+  // diketahui. Dengan begitu tidak ada kedipan Beranda sebelum diarahkan ke
+  // layar Masuk.
+  const [sesiSiap, setSesiSiap] = useState(false);
   useEffect(() => {
-    if (fontsLoaded || fontError) {
+    let aktif = true;
+    getSessionUser().finally(() => {
+      if (aktif) setSesiSiap(true);
+    });
+    return () => {
+      aktif = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if ((fontsLoaded || fontError) && sesiSiap) {
       SplashScreen.hideAsync().catch(() => {});
     }
-  }, [fontsLoaded, fontError]);
+  }, [fontsLoaded, fontError, sesiSiap]);
 
-  if (!fontsLoaded && !fontError) return null;
+  if ((!fontsLoaded && !fontError) || !sesiSiap) return null;
 
   return (
-    <SafeAreaProvider>
-      <CustomThemeProvider>
-        <LanguageProvider>
-          <ChatProvider>
-            <RootLayoutNav />
-          </ChatProvider>
-        </LanguageProvider>
-      </CustomThemeProvider>
-    </SafeAreaProvider>
+    <ErrorBoundary>
+      <SafeAreaProvider>
+        <CustomThemeProvider>
+          <LanguageProvider>
+            <ChatProvider>
+              <RootLayoutNav />
+            </ChatProvider>
+          </LanguageProvider>
+        </CustomThemeProvider>
+      </SafeAreaProvider>
+    </ErrorBoundary>
   );
 }

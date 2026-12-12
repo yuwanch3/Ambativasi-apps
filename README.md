@@ -2,7 +2,7 @@
 
 **Ambativasi** adalah aplikasi mobile belajar yang menggabungkan **materi pembelajaran**, **latihan soal (ujian)**, dan **latihan membaca Al-Qur'an berbasis suara** dalam satu platform. Dibangun dengan **React Native (Expo SDK 54)** dan memanfaatkan **backend API + database terpusat** sehingga progres belajar tersinkron di semua perangkat. Tampilan memakai sistem desain **Tinta** dengan mode terang dan gelap.
 
-> **Versi saat ini:** 1.2.1 · Package: `org.misa.ambativasi`
+> **Versi saat ini:** 1.2.2 · Package: `org.misa.ambativasi`
 
 ---
 
@@ -120,7 +120,15 @@ src/
 
 ## Changelog
 
-### v1.2.1 (terbaru)
+### v1.2.2 (terbaru)
+
+- **Perbaikan layar putih setelah Beranda tampil**: data progres dari server kini diperiksa bentuknya sebelum dipakai, dan pembacaan `progres.mapel` dibuat aman bila server membalas objek error. Sebelumnya balasan `{status:"error"}` tanpa field `mapel` memicu `TypeError` dan seluruh tampilan dilepas menjadi putih.
+- **Wajib masuk sebelum memakai aplikasi**: aplikasi sekarang mengarahkan ke layar Masuk ketika belum ada sesi, sehingga Beranda tidak lagi memanggil API dengan token kosong.
+- **Splash menunggu status sesi**: splash baru ditutup setelah sesi selesai dibaca, jadi tidak ada kedipan Beranda sebelum pindah ke layar Masuk.
+- **Layar darurat**: kegagalan render sekarang menampilkan pesan kesalahan dan tombol "Coba lagi", bukan layar putih tanpa keterangan.
+- **Server**: endpoint progres, statistik, aktivitas, tandai baca, catat sesi, catat tilawah, dan impor progres membalas HTTP 401 saat sesi tidak valid agar aplikasi otomatis kembali ke layar Masuk.
+
+### v1.2.1
 
 - **APK sekarang standalone**: build memakai APK release dengan bundle JavaScript di dalamnya, sehingga aplikasi bisa dipasang dan dibuka langsung tanpa Metro atau Expo Go.
 - **Perbaikan workflow build**: build tidak lagi jatuh ke APK debug saat secrets keystore kosong, dan hasil APK diperiksa otomatis agar bundle JavaScript benar-benar ada.

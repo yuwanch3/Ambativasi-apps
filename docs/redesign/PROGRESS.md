@@ -79,6 +79,8 @@ Komponen/hook/util khusus jalur lama juga dihapus karena tidak lagi diimpor: `co
 - Versi `1.2.0` di `app.json`/`package.json`.
 - Temuan rilis 1.2.0: workflow jatuh ke `assembleDebug` saat secrets kosong, sehingga APK yang terbit tidak standalone (JavaScript diambil dari Metro/Expo Go). Sejak 1.2.1 workflow selalu `assembleRelease`, memverifikasi `assets/index.android.bundle` ada di APK, dan memakai debug keystore template bila secrets kosong.
 - `app.json` memakai `android.versionCode` dengan pola versi (`1.2.1` menjadi `10201`) agar APK bisa dipasang menimpa versi lama.
+- Temuan uji perangkat 1.2.1: Beranda tampil lalu layar putih. Log `adb logcat` menunjukkan `TypeError: Cannot read property 'find' of undefined` di `BerandaScreen`. Penyebab: `progres.php` membalas HTTP 200 `{status:"error"}` tanpa `mapel`, lalu `seriProgres` memanggil `.find` pada `undefined`. Perbaikan 1.2.2: validasi bentuk respons di `useProgres`, akses `mapel` opsional di `learning.ts`, gerbang sesi di root layout (arahkan ke `/auth/login`), `ErrorBoundary` dengan pesan + tombol coba lagi, dan HTTP 401 pada endpoint progres di server.
+- `useSession` menginisialisasi state dari cache `sessionStore` supaya render pertama sudah tahu status login (splash tidak menutup terlalu cepat).
 
 ## Berikutnya
 - Uji perangkat untuk Tilawah (izin mikrofon, pengenalan Arab, panel surah, keyboard pencarian).
