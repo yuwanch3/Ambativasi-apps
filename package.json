@@ -1,7 +1,7 @@
 {
   "name": "ambativasi",
   "main": "expo-router/entry",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
@@ -11,6 +11,10 @@
     "lint": "expo lint"
   },
   "dependencies": {
+    "@expo-google-fonts/amiri": "0.4.1",
+    "@expo-google-fonts/bricolage-grotesque": "0.4.2",
+    "@expo-google-fonts/figtree": "0.4.1",
+    "@expo-google-fonts/zen-maru-gothic": "0.4.2",
     "@expo/metro-runtime": "~6.1.2",
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -35,6 +39,7 @@
     "expo-notifications": "~0.32.17",
     "expo-router": "~6.0.23",
     "expo-screen-orientation": "~9.0.9",
+    "expo-secure-store": "~15.0.8",
     "expo-sharing": "~14.0.8",
     "expo-speech-recognition": "^56.0.1",
     "expo-splash-screen": "~31.0.13",
@@ -52,6 +57,7 @@
     "react-native-reanimated": "~4.1.1",
     "react-native-safe-area-context": "~5.6.0",
     "react-native-screens": "~4.16.0",
+    "react-native-svg": "15.12.1",
     "react-native-toast-message": "^2.3.3",
     "react-native-view-shot": "4.0.3",
     "react-native-web": "^0.21.0",

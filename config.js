@@ -1,7 +1,9 @@
 import CryptoJS from "crypto-js";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const API_URL = "https://ambativasi.page.gd/ambativasi-api";
+import { getAuthToken } from "./src/services/tokenStorage";
+
+const API_URL =
+  process.env.EXPO_PUBLIC_API_URL || "https://ambativasi.page.gd/ambativasi-api";
 
 let challengeCookie = null;
 
@@ -41,17 +43,12 @@ function decryptSlowAES(html) {
 async function buildHeaders(options, withCookie) {
   const headers = { ...options.headers };
 
-  // 🔐 AUTENTIKASI TOKEN: kirim auth_token sesi (dari login) ke semua request
+  // 🔐 AUTENTIKASI TOKEN: satu sumber, expo-secure-store
   try {
-    const session = await AsyncStorage.getItem("userSession");
-    if (session) {
-      const parsed = JSON.parse(session);
-      if (parsed && parsed.auth_token) {
-        headers.Authorization = `Bearer ${parsed.auth_token}`;
-      }
-    }
+    const token = await getAuthToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
   } catch (e) {
-    // abaikan bila session belum tersedia / corrupt
+    // abaikan bila token belum tersedia
   }
 
   if (withCookie && challengeCookie) {

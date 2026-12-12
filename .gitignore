@@ -43,3 +43,7 @@ app-example
 
 # build outputs (zip source)
 release/
+
+# build artifacts (never commit)
+*.apk
+*-source.zip

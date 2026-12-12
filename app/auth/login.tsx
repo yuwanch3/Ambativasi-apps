@@ -1,432 +1,226 @@
-import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
+import React, { useCallback, useEffect, useState } from "react";
+import { Text, View } from "react-native";
+
+import { AuthFrame } from "../../components/auth/AuthFrame";
 import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import SoundTouchableOpacity from "../../components/SoundTouchableOpacity";
-import { SafeAreaView } from "react-native-safe-area-context";
-
-// 💡 IMPORT TOAST DAN CONFIG URL
-import Toast from "react-native-toast-message";
+  Icon,
+  InkButton,
+  InkInput,
+  InkPressable,
+  Mascot,
+} from "../../components/ink";
 import API_URL, { apiFetch } from "../../config";
+import { masuk } from "../../src/services/authApi";
+import { saveSessionUser } from "../../src/services/sessionStore";
+import { setAuthToken } from "../../src/services/tokenStorage";
+import { useInk } from "../../src/theme";
 
-// 💡 IMPORT CONTEXT BAHASA & TEMA GLOBAL REAL-TIME
-import { useLanguage } from "../../context/LanguageContext";
-import { useTheme } from "../../context/ThemeContext";
+type StatusServer = "memeriksa" | "online" | "offline";
 
-export default function App() {
-  // --- BAHASA & TEMA GLOBAL REAL-TIME ---
-  const { language } = useLanguage();
-  const { colors } = useTheme();
-
+export default function MasukScreen() {
+  const { palette, font } = useInk();
+  const router = useRouter();
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+  const [sandi, setSandi] = useState("");
+  const [lihatSandi, setLihatSandi] = useState(false);
+  const [sibuk, setSibuk] = useState(false);
+  const [galat, setGalat] = useState<string | null>(null);
+  const [status, setStatus] = useState<StatusServer>("memeriksa");
 
-  // =================================================================
-  // LOGIC: CEK STATUS SERVER (PHP NGROK)
-  // =================================================================
-  const [isServerAlive, setIsServerAlive] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    cekKoneksiServer();
+  const cekServer = useCallback(async () => {
+    setStatus("memeriksa");
+    try {
+      const response = await apiFetch(`${API_URL}/cek-status.php`, { method: "GET" });
+      setStatus(response.ok ? "online" : "offline");
+    } catch {
+      setStatus("offline");
+    }
   }, []);
 
-  const cekKoneksiServer = async () => {
-    try {
-      // Menembak file cek-status.php di server XAMPP via gerbang Ngrok
-      const response = await apiFetch(`${API_URL}/cek-status.php`, { method: "GET" });
-      if (response.ok) {
-        setIsServerAlive(true); // Server hidup, lolos masuk ke halaman login
-      } else {
-        throw new Error();
-      }
-    } catch (error) {
-      setIsServerAlive(false); // Server mati / Ngrok mati
-      Alert.alert(
-        language === "id" ? "Server Offline ⚙️" : "Server Offline ⚙️",
-        language === "id"
-          ? "Mohon maaf, server sedang dalam perbaikan atau dimatikan sementara. Silakan coba lagi nanti."
-          : "Sorry, the server is under maintenance or temporarily shut down. Please try again later.",
-        [{ text: language === "id" ? "Coba Lagi" : "Try Again", onPress: () => cekKoneksiServer() }]
-      );
-    }
-  };
-  // =================================================================
+  useEffect(() => {
+    cekServer();
+  }, [cekServer]);
 
-  const handleLogin = async () => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!email || !password) {
-      Toast.show({
-        type: "error",
-        text1: "Error",
-        text2: language === "id" ? "Semua kolom wajib diisi!" : "All fields are required!",
-        position: "top",
-        visibilityTime: 2500,
-      });
+  const submit = async () => {
+    if (!email.trim() || !sandi) {
+      setGalat("Isi email dan kata sandi.");
       return;
     }
-
-    if (!emailRegex.test(email)) {
-      Toast.show({
-        type: "error",
-        text1: "Error",
-        text2: language === "id" ? "Format email tidak valid!" : "Invalid email format!",
-        position: "top",
-        visibilityTime: 2500,
-      });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setGalat("Format email tidak valid.");
       return;
     }
-
-    setIsSubmitting(true);
-
+    setGalat(null);
+    setSibuk(true);
     try {
-      const response = await apiFetch(`${API_URL}/login.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: email,
-          password: password,
-        }),
-      });
-
-      const json = await response.json();
-
-      if (json.success) {
-        const sessionUser = {
-          ...(json.user || {}),
-          username: json.user?.username || "",
-          email: json.user?.email || email,
-          auth_token: json.user?.auth_token || "",
-        };
-        await AsyncStorage.setItem("userSession", JSON.stringify(sessionUser));
-
-        Toast.show({
-          type: "success",
-          text1: language === "id" ? "Sukses" : "Success",
-          text2: json.message,
-          position: "top",
-          visibilityTime: 2000,
-        });
-
-        setTimeout(() => {
-          router.replace("/(tabs)");
-        }, 1500);
-      } else {
-        Toast.show({
-          type: "error",
-          text1: language === "id" ? "Login Gagal" : "Login Failed",
-          text2: json.message,
-          position: "top",
-          visibilityTime: 3000,
-        });
-      }
+      const hasil = await masuk(email.trim(), sandi);
+      if (hasil.token) await setAuthToken(hasil.token);
+      await saveSessionUser(hasil.user);
+      router.replace("/(tabs)");
     } catch (error) {
-      console.log(error);
-      Toast.show({
-        type: "error",
-        text1: "Error",
-        text2:
-          language === "id"
-            ? "Terjadi kesalahan jaringan atau server mati!"
-            : "Network error or server is down!",
-        position: "top",
-        visibilityTime: 3000,
-      });
+      setGalat(error instanceof Error ? error.message : "Gagal masuk.");
     } finally {
-      setIsSubmitting(false);
+      setSibuk(false);
     }
   };
-
-  // =================================================================
-  // RENDERING CONDITION
-  // =================================================================
-  if (isServerAlive === null) {
-    return (
-      <View style={[styles.centerLoading, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color="#2563EB" />
-        <Text style={{ marginTop: 10, color: colors.subtext }}>
-          {language === "id" ? "Memeriksa koneksi server..." : "Checking server connection..."}
-        </Text>
-      </View>
-    );
-  }
-
-  if (isServerAlive === false) {
-    return (
-      <View style={[styles.centerLoading, { backgroundColor: colors.background }]}>
-        <Text style={styles.errorText}>⚠️ SERVER MAINTENANCE ⚠️</Text>
-        <Text style={{ textAlign: "center", paddingHorizontal: 32, marginTop: 10, color: colors.subtext, lineHeight: 20 }}>
-          {language === "id"
-            ? "Aplikasi tidak dapat digunakan sementara waktu karena server pusat sedang mati atau dalam perbaikan."
-            : "The app cannot be used temporarily because the central server is down or under maintenance."}
-        </Text>
-        <SoundTouchableOpacity style={styles.retryButton} onPress={cekKoneksiServer}>
-          <Text style={styles.loginButtonText}>
-            {language === "id" ? "Coba Hubungkan Lagi" : "Try Connecting Again"}
-          </Text>
-        </SoundTouchableOpacity>
-      </View>
-    );
-  }
-  // =================================================================
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle={colors.statusBarStyle} backgroundColor={colors.background} />
-
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <ScrollView
-          style={styles.flex}
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
+    <AuthFrame>
+      {status === "memeriksa" ? (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 10,
+            padding: 12,
+            marginBottom: 20,
+            borderRadius: 16,
+            borderWidth: 2,
+            borderColor: palette.ink,
+            backgroundColor: palette.mark,
+          }}
         >
-          <View style={styles.logoContainer}>
-        <Image
-          source={require("../../assets/images/ambativasi-icon.png")}
-          style={styles.logo}
-        />
-        <Text style={[styles.title, { color: colors.text }]}>Ambativasi</Text>
-        <Text style={[styles.subtitle, { color: colors.subtext }]}>
-          {language === "id" ? "Masuk untuk melanjutkan" : "Sign in to continue"}
+          <Icon name="loader" size={20} />
+          <Text style={{ flex: 1, color: palette.ink, fontFamily: font.body, fontSize: 15 }}>
+            Memeriksa koneksi server...
+          </Text>
+        </View>
+      ) : status === "offline" ? (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 10,
+            padding: 12,
+            marginBottom: 20,
+            borderRadius: 16,
+            borderWidth: 2,
+            borderColor: palette.ink,
+            backgroundColor: palette.vermilionTint,
+          }}
+        >
+          <Icon name="alert-circle" size={20} color={palette.vermilion} />
+          <Text style={{ flex: 1, color: palette.ink, fontFamily: font.bodyBold, fontSize: 15 }}>
+            Server belum terhubung.
+          </Text>
+          <InkPressable
+            onPress={cekServer}
+            accessibilityLabel="Coba lagi cek server"
+            style={{
+              minHeight: 44,
+              paddingHorizontal: 16,
+              justifyContent: "center",
+              borderRadius: 12,
+              borderWidth: 2,
+              borderColor: palette.ink,
+              backgroundColor: palette.white,
+            }}
+          >
+            <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 14 }}>
+              Coba lagi
+            </Text>
+          </InkPressable>
+        </View>
+      ) : null}
+
+      <View style={{ alignItems: "center", gap: 8, marginBottom: 22 }}>
+        <Mascot size={104} />
+        <Text
+          style={{
+            color: palette.ink,
+            fontFamily: font.display,
+            fontSize: 40,
+            lineHeight: 46,
+            marginTop: 4,
+          }}
+        >
+          Masuk
+        </Text>
+        <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 16 }}>
+          Masuk untuk melanjutkan belajar
         </Text>
       </View>
 
-      <View style={styles.form}>
-        <TextInput
-          style={[
-            styles.input,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-              color: colors.text,
-            },
-          ]}
-          placeholder="Email"
-          placeholderTextColor={colors.subtext}
-          keyboardType="email-address"
-          autoCapitalize="none"
+      <View style={{ gap: 16 }}>
+        <InkInput
+          label="Email"
           value={email}
           onChangeText={setEmail}
+          keyboardType="email-address"
+          autoComplete="email"
+          placeholder="nama@email.com"
+        />
+        <InkInput
+          label="Kata sandi"
+          value={sandi}
+          onChangeText={setSandi}
+          secureTextEntry={!lihatSandi}
+          onToggleSecure={() => setLihatSandi((v) => !v)}
+          autoComplete="password"
+          onSubmitEditing={submit}
+          returnKeyType="go"
         />
 
-        <View
-          style={[
-            styles.passwordContainer,
-            {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-            },
-          ]}
+        <InkPressable
+          onPress={() => router.push("/auth/forgot-password")}
+          accessibilityLabel="Lupa kata sandi"
+          style={{ alignSelf: "flex-end", minHeight: 44, justifyContent: "center" }}
         >
-          <TextInput
-            style={[styles.passwordInput, { color: colors.text }]}
-            placeholder="Password"
-            placeholderTextColor={colors.subtext}
-            secureTextEntry={!showPassword}
-            value={password}
-            onChangeText={setPassword}
-          />
-          <SoundTouchableOpacity
-            style={styles.eyeButton}
-            onPress={() => setShowPassword(!showPassword)}
+          <Text
+            style={{
+              color: palette.ink,
+              fontFamily: font.bodyBold,
+              fontSize: 15,
+              textDecorationLine: "underline",
+            }}
           >
-            <Ionicons
-              name={showPassword ? "eye-off" : "eye"}
-              size={22}
-              color={colors.subtext}
-            />
-          </SoundTouchableOpacity>
-        </View>
-
-        <SoundTouchableOpacity onPress={() => router.push("/auth/forgot-password")}>
-          <Text style={[styles.forgotPassword, { color: colors.isDark ? "#60A5FA" : "#2563EB" }]}>
-            {language === "id" ? "Lupa Kata Sandi?" : "Forgot Password?"}
+            Lupa kata sandi?
           </Text>
-        </SoundTouchableOpacity>
-
-        <SoundTouchableOpacity
-          style={[
-            styles.loginButton,
-            isSubmitting && [
-              styles.buttonDisabled,
-              { backgroundColor: colors.isDark ? "#1E3A8A" : "#93C5FD" },
-            ],
-          ]}
-          onPress={handleLogin}
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? (
-            <ActivityIndicator size="small" color="#FFF" />
-          ) : (
-            <Text style={styles.loginButtonText}>
-              {language === "id" ? "Masuk" : "Sign In"}
-            </Text>
-          )}
-        </SoundTouchableOpacity>
-
-        <View style={styles.loginContainer}>
-          <Text style={{ color: colors.subtext }}>
-            {language === "id" ? "Belum punya akun? " : "Don't have an account? "}
-          </Text>
-          <SoundTouchableOpacity onPress={() => router.push("/auth/register")}>
-            <Text style={[styles.registerText, { color: colors.isDark ? "#60A5FA" : "#2563EB" }]}>
-              {language === "id" ? "Daftar" : "Sign Up"}
-            </Text>
-          </SoundTouchableOpacity>
-        </View>
+        </InkPressable>
       </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+
+      {galat ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 }}>
+          <Icon name="x-circle" size={16} color={palette.vermilion} />
+          <Text style={{ flex: 1, color: palette.ink, fontFamily: font.body, fontSize: 13 }}>
+            {galat}
+          </Text>
+        </View>
+      ) : null}
+
+      <View style={{ flex: 1, minHeight: 40 }} />
+
+      <InkButton label="Masuk" onPress={submit} loading={sibuk} />
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "center",
+          alignItems: "center",
+          gap: 6,
+          marginTop: 14,
+        }}
+      >
+        <Text style={{ color: palette.ink, fontFamily: font.body, fontSize: 15 }}>
+          Belum punya akun?
+        </Text>
+        <InkPressable
+          onPress={() => router.push("/auth/register")}
+          accessibilityLabel="Daftar akun baru"
+          style={{ minHeight: 44, justifyContent: "center" }}
+        >
+          <Text
+            style={{
+              color: palette.ink,
+              fontFamily: font.bodyBold,
+              fontSize: 15,
+              textDecorationLine: "underline",
+            }}
+          >
+            Daftar
+          </Text>
+        </InkPressable>
+      </View>
+    </AuthFrame>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 24,
-  },
-
-  flex: {
-    flex: 1,
-  },
-
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: "center",
-    paddingVertical: 24,
-  },
-
-  logoContainer: {
-    alignItems: "center",
-    marginBottom: 40,
-  },
-
-  logo: {
-    marginBottom: 10,
-    width: 100,
-    height: 100,
-  },
-
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-  },
-
-  subtitle: {
-    fontSize: 14,
-    marginTop: 8,
-  },
-
-  form: {
-    width: "100%",
-  },
-
-  input: {
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    height: 55,
-    marginBottom: 16,
-    borderWidth: 1,
-    fontSize: 15,
-  },
-
-  passwordContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 12,
-    height: 55,
-    marginBottom: 16,
-    borderWidth: 1,
-  },
-
-  passwordInput: {
-    flex: 1,
-    height: "100%",
-    paddingHorizontal: 16,
-    fontSize: 15,
-  },
-
-  eyeButton: {
-    paddingHorizontal: 16,
-    justifyContent: "center",
-    alignItems: "center",
-    height: "100%",
-  },
-
-  forgotPassword: {
-    textAlign: "right",
-    marginBottom: 24,
-    fontWeight: "500",
-  },
-
-  loginButton: {
-    backgroundColor: "#2563EB",
-    height: 55,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  loginButtonText: {
-    color: "#FFF",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-
-  loginContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    marginTop: 24,
-  },
-
-  registerText: {
-    fontWeight: "bold",
-  },
-
-  buttonDisabled: {
-    opacity: 0.7,
-  },
-
-  centerLoading: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 24,
-  },
-  errorText: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#DC2626",
-  },
-  retryButton: {
-    backgroundColor: "#2563EB",
-    height: 50,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 24,
-    marginTop: 24,
-  },
-});

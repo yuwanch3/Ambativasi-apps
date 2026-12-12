@@ -1,11 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { ChatMessage, chatWithGemini } from "../src/service/chatService";
+import { ChatContextInput, ChatMessage, chatWithGemini } from "../src/service/chatService";
 
 interface ChatContextType {
   messages: ChatMessage[];
   isTyping: boolean;
-  sendMessage: (content: string, context?: { subject?: string; topic?: string }) => Promise<void>;
+  sendMessage: (content: string, context?: ChatContextInput) => Promise<void>;
   clearHistory: () => Promise<void>;
   setContext: (subject?: string, topic?: string) => void;
   currentSubject?: string;
@@ -114,25 +114,33 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const sendMessage = useCallback(
-    async (content: string, context?: { subject?: string; topic?: string }) => {
+    async (content: string, context?: ChatContextInput) => {
       const userMsg: ChatMessage = { role: "user", content, timestamp: Date.now() };
       const updated = [...messages, userMsg];
       setMessages(updated);
       setIsTyping(true);
 
       try {
-        const reply = await chatWithGemini(updated, context || {
-          subject: currentSubject,
-          topic: currentTopic,
-        });
-        const assistantMsg: ChatMessage = { role: "assistant", content: reply, timestamp: Date.now() };
+        const hasil = await chatWithGemini(
+          updated,
+          context ||
+            (currentSubject || currentTopic
+              ? { subject: currentSubject, topic: currentTopic }
+              : undefined),
+        );
+        const assistantMsg: ChatMessage = {
+          role: "assistant",
+          content: hasil.reply,
+          timestamp: Date.now(),
+          sumber: hasil.sumber,
+        };
         const final = [...updated, assistantMsg];
         setMessages(final);
         saveHistory(final);
       } catch (error: any) {
         const errorMsg: ChatMessage = {
           role: "assistant",
-          content: `⚠️ ${error.message || "Gagal terhubung ke AI."}`,
+          content: error.message || "Gagal terhubung ke AI.",
           timestamp: Date.now(),
         };
         const final = [...updated, errorMsg];

@@ -1,57 +1,71 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router } from "expo-router";
-import { useState } from "react";
-import API_URL, { apiFetch } from "../../config";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusEffect } from "expo-router";
 
+import { getSessionUser, subscribeSession, SessionUser } from "../services/sessionStore";
+import { imporProgresLama } from "../utils/imporProgresLama";
+
+/** Sesi pengguna (tanpa token) dengan pembaruan otomatis setelah login/logout. */
 export function useSession() {
+  const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const [userData, setUserData] = useState<{
-    username: string;
-    email: string;
-  } | null>(null);
-  const [profileImage, setProfileImage] = useState<string | null>(null);
 
-  const checkSession = async () => {
+  useEffect(() => {
+    let active = true;
+    getSessionUser().finally(() => {
+      if (active) setLoading(false);
+    });
+    const unsubscribe = subscribeSession((next) => {
+      if (active) {
+        setUser(next);
+        setLoading(false);
+      }
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  return { user, loading };
+}
+
+/**
+ * Data progres server. Menyegarkan saat layar difokuskan dan menyediakan
+ * refresh manual untuk setelah menyelesaikan sesi.
+ */
+export function useProgres() {
+  const [data, setData] = useState<import("../services/progressApi").ProgresResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const mounted = useRef(true);
+
+  const refresh = useCallback(async () => {
     try {
-      const session = await AsyncStorage.getItem("userSession");
-      if (session === null) {
-        router.replace("/auth/login");
-        return;
+      setError(null);
+      await imporProgresLama();
+      const next = await import("../services/progressApi").then((m) => m.getProgres());
+      if (mounted.current) setData(next);
+    } catch (e) {
+      if (mounted.current) {
+        setError(e instanceof Error ? e.message : "Gagal memuat progres.");
       }
-      const parsedSession = JSON.parse(session);
-      setUserData({
-        username: parsedSession.username || "User",
-        email: parsedSession.email || "",
-      });
-
-      try {
-        const response = await apiFetch(
-          `${API_URL}/get-profile.php?email=${parsedSession.email}`
-        );
-        const data = await response.json();
-        if (data.status === "success" && data.profile_image) {
-          setProfileImage(`${API_URL}/${data.profile_image}`);
-        } else {
-          setProfileImage(null);
-        }
-      } catch (e) {
-        console.log("Avatar gagal dimuat", e);
-      }
-
-      setLoading(false);
-    } catch (error) {
-      console.log("Gagal memuat session", error);
-      router.replace("/auth/login");
+    } finally {
+      if (mounted.current) setLoading(false);
     }
-  };
+  }, []);
 
-  return {
-    loading,
-    setLoading,
-    userData,
-    setUserData,
-    profileImage,
-    setProfileImage,
-    checkSession,
-  };
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
+
+  return { data, loading, error, refresh };
 }

@@ -1,15 +1,31 @@
 import API_URL, { apiFetch } from "../../config";
+import type { ChatSumber } from "../services/progressApi";
 
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   timestamp: number;
+  /** Bagian materi yang dipakai Amba untuk menjawab. */
+  sumber?: ChatSumber[];
 }
+
+export type ChatContextInput = {
+  subject?: string;
+  topic?: string;
+  mapel?: string;
+  seri?: string;
+  fokus_id?: string;
+};
+
+export type ChatResult = {
+  reply: string;
+  sumber: ChatSumber[];
+};
 
 export async function chatWithGemini(
   messages: ChatMessage[],
-  context?: { subject?: string; topic?: string }
-): Promise<string> {
+  context?: ChatContextInput,
+): Promise<ChatResult> {
   try {
     const response = await apiFetch(`${API_URL}/asisten-ai.php`, {
       method: "POST",
@@ -23,7 +39,10 @@ export async function chatWithGemini(
       throw new Error(data.message || "Gagal memproses chat.");
     }
 
-    return data.reply;
+    return {
+      reply: data.reply ?? "",
+      sumber: Array.isArray(data.sumber) ? (data.sumber as ChatSumber[]) : [],
+    };
   } catch (error: any) {
     console.error("Chat Error:", error);
     throw error;
