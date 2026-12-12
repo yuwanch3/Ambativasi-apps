@@ -77,6 +77,8 @@ Komponen/hook/util khusus jalur lama juga dihapus karena tidak lagi diimpor: `co
 - `scripts/ci-configure-signing.js` untuk signing release dari secrets.
 - Panduan secrets: `docs/redesign/GITHUB_ACTIONS.md`.
 - Versi `1.2.0` di `app.json`/`package.json`.
+- Temuan rilis 1.2.0: workflow jatuh ke `assembleDebug` saat secrets kosong, sehingga APK yang terbit tidak standalone (JavaScript diambil dari Metro/Expo Go). Sejak 1.2.1 workflow selalu `assembleRelease`, memverifikasi `assets/index.android.bundle` ada di APK, dan memakai debug keystore template bila secrets kosong.
+- `app.json` memakai `android.versionCode` dengan pola versi (`1.2.1` menjadi `10201`) agar APK bisa dipasang menimpa versi lama.
 
 ## Berikutnya
 - Uji perangkat untuk Tilawah (izin mikrofon, pengenalan Arab, panel surah, keyboard pencarian).
