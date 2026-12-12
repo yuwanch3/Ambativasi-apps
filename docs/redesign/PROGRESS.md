@@ -72,6 +72,8 @@ Komponen/hook/util khusus jalur lama juga dihapus karena tidak lagi diimpor: `co
 
 ## GitHub Actions
 - `.github/workflows/android.yml`: build APK di Actions, nama `Ambativasi-v{version}.apk`, source `Ambativasi-v{version}-source.zip`, unggah ke GitHub Release.
+- `android-actions/setup-android@v3` dipanggil dengan `packages: platform-tools` karena paket `tools` sudah dihapus dari repositori Google (build pertama gagal di langkah ini).
+- Font dimuat per-weight (`@expo-google-fonts/.../700Bold`, dst.) agar bundle tidak menarik semua weight/italic; paket `zen-maru-gothic` lokal sempat korup dan dipasang ulang.
 - `scripts/ci-configure-signing.js` untuk signing release dari secrets.
 - Panduan secrets: `docs/redesign/GITHUB_ACTIONS.md`.
 - Versi `1.2.0` di `app.json`/`package.json`.
