@@ -24,10 +24,10 @@ import {
   useTheme,
 } from "../context/ThemeContext";
 
-// 💡 IMPORT CONTEXT BAHASA GLOBAL
+// IMPORT CONTEXT BAHASA GLOBAL
 import { LanguageProvider } from "../context/LanguageContext";
 
-// 💡 IMPORT CONTEXT CHAT AI
+// IMPORT CONTEXT CHAT AI
 import { ChatProvider } from "../context/ChatContext";
 
 // --- TAMBAHAN KODE TOAST DIMULAI DI SINI ---
@@ -106,7 +106,7 @@ function RootLayoutNav() {
       NavigationBar.setBackgroundColorAsync(colors.background);
       NavigationBar.setButtonStyleAsync(colors.isDark ? "light" : "dark");
 
-      // 🟢 TOMBOL NAVIGASI ANDROID SELALU TAMPIL & KONTEN DI-INSET OTOMATIS
+      // TOMBOL NAVIGASI ANDROID SELALU TAMPIL & KONTEN DI-INSET OTOMATIS
       NavigationBar.setBehaviorAsync("inset-touch");
       NavigationBar.setVisibilityAsync("visible");
     }

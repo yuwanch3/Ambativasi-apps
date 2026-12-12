@@ -30,7 +30,7 @@ export const lightColors: ThemeColors = {
   isDark: false,
 };
 
-// 💡 MODE GELAP ELEGAN (Deep Slate & Charcoal - tidak hitam mentah/legam)
+// MODE GELAP ELEGAN (Deep Slate & Charcoal - tidak hitam mentah/legam)
 export const darkColors: ThemeColors = {
   background: "#0F172A", // Slate 900
   card: "#1E293B",       // Slate 800

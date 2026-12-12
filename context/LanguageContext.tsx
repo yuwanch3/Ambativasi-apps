@@ -9,7 +9,7 @@ interface LanguageContextType {
   t: (key: string) => string;
 }
 
-// 💡 KAMUS TRANSLASI APLIKASI
+// KAMUS TRANSLASI APLIKASI
 const translations: Record<Language, Record<string, string>> = {
   id: {
     // --- NAVIGASI & UMUM ---

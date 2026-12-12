@@ -23,7 +23,7 @@ const ChatContext = createContext<ChatContextType>({
 const STORAGE_PREFIX = "chat_history_";
 const GLOBAL_KEY = "chat_history";
 
-// 💡 Ambil identitas akun aktif (user.id paling stabil; fallback email/username).
+// Ambil identitas akun aktif (user.id paling stabil; fallback email/username).
 const getAccountId = async (): Promise<string | null> => {
   try {
     const session = await AsyncStorage.getItem("userSession");
@@ -43,7 +43,7 @@ const getAccountId = async (): Promise<string | null> => {
   }
 };
 
-// 💡 Migrasi history global lama → key per akun (sekali saja).
+// Migrasi history global lama → key per akun (sekali saja).
 const migrateGlobalHistory = async (accountId: string) => {
   try {
     const globalRaw = await AsyncStorage.getItem(GLOBAL_KEY);
@@ -92,7 +92,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {}
   };
 
-  // 💡 Muat ulang history setiap kali akun berubah (login/logout/ganti akun).
+  // Muat ulang history setiap kali akun berubah (login/logout/ganti akun).
   useEffect(() => {
     loadHistory();
   }, []);

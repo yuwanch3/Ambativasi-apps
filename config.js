@@ -43,7 +43,7 @@ function decryptSlowAES(html) {
 async function buildHeaders(options, withCookie) {
   const headers = { ...options.headers };
 
-  // 🔐 AUTENTIKASI TOKEN: satu sumber, expo-secure-store
+  // AUTENTIKASI TOKEN: satu sumber, expo-secure-store
   try {
     const token = await getAuthToken();
     if (token) headers.Authorization = `Bearer ${token}`;

@@ -12,6 +12,8 @@ Workflow: `.github/workflows/android.yml`.
 
 Alternatif: dorong tag `v1.2.0`; workflow otomatis membuat rilis dengan nama file yang sama.
 
+Keterangan rilis diambil dari `RELEASE_NOTES.md` di root repo. Perbarui file itu setiap kali versi naik agar isi rilis tetap mengikuti pola sebelumnya.
+
 ## Secrets untuk APK release bertanda tangan
 Tambahkan di **Settings -> Secrets and variables -> Actions**:
 

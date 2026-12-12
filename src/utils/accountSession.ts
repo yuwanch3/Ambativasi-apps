@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// 💡 Ambil identitas akun aktif (user.id paling stabil; fallback email/username).
+// Ambil identitas akun aktif (user.id paling stabil; fallback email/username).
 export const getAccountId = async (): Promise<string | null> => {
   try {
     const session = await AsyncStorage.getItem("userSession");
@@ -20,7 +20,7 @@ export const getAccountId = async (): Promise<string | null> => {
   }
 };
 
-// 💡 Key storage ber-scope per akun. Saat belum ada akun (logout), pakai key global.
+// Key storage ber-scope per akun. Saat belum ada akun (logout), pakai key global.
 export const getScopedStorageKey = async (prefix: string): Promise<string> => {
   const id = await getAccountId();
   return id ? `${prefix}${id}` : prefix;

@@ -134,7 +134,8 @@ jobs:
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: Ambativasi v${{ steps.version.outputs.version }}
-          generate_release_notes: true
+          body_path: RELEASE_NOTES.md
+          generate_release_notes: false
           make_latest: true
           files: |
             dist/Ambativasi-v${{ steps.version.outputs.version }}.apk
