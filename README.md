@@ -122,7 +122,11 @@ src/
 
 ### v1.2.4 (terbaru)
 
-- **Tautan bawah layar Masuk, Daftar, dan Lupa kata sandi tidak lagi tertutup tombol navigasi HP**: kerangka layar auth sekarang memakai safe area bawah, sehingga teks "Belum punya akun? Daftar", "Sudah punya akun? Masuk", dan "Kembali ke login" berhenti di atas tombol back/home/gesture Android. Jarak bawah konten juga ditambah agar tidak menempel ke tepi.
+- **Lokalisasi penuh Indonesia / English**: seluruh layar, ringkasan materi, dokumen hukum (privasi & syarat), FAQ, dialog, toast, pesan error layanan, dan label aksesibilitas kini tersedia dalam dua bahasa. Nama mapel/seri/hari/tanggal, format angka, serta saran statistik dari server juga mengikuti bahasa aktif.
+- **Mode gelap nyaman**: palet charcoal hangat (`#151419` / `#201F26` / teks `#E6E0D4`) menggantikan hitam pekat. Shadow, stamp, overlay, dan kartu ikut menyesuaikan. Tombol kirim chat kini kuning terang `#FFC94A` dengan teks gelap di semua tema.
+- **Safe area bawah & keyboard di semua halaman**: `ScreenShell` menangani inset bawah secara konsisten; halaman bertab menyerahkan inset ke tab bar. Keyboard mendorong konten ke atas dan input yang fokus otomatis di-scroll ke area terlihat (chat, email, kata sandi, alarm, pencarian surah). Tab bar disembunyikan saat keyboard muncul.
+- **Perbaikan UI**: logo Beranda diganti avatar pengguna (ikon default bila belum ada foto); angka ring `0/3` rata tengah. Kartu bagikan progres kini memakai foto profil, bukan maskot. Teks versi di Pengaturan tidak lagi tertutup navigasi. Foto profil: pratinjau + tombol "Pakai foto"/"Pilih ulang" sebelum diunggah. `ErrorBoundary` mengikuti tema dan bahasa.
+- **Server**: `statistik.php` membaca `?lang=` dan meneruskan ke `progress_saran`; `chat-ai.php` memakai aturan bahasa dari aplikasi.
 
 ### v1.2.3
 

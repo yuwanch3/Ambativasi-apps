@@ -1,6 +1,6 @@
 # Progres redesign Tinta
 
-Diperbarui: 11 Desember 2026
+Diperbarui: 13 Desember 2026
 
 ## Fase 1 — fondasi (selesai)
 - `src/theme/tokens.ts` tersalin; `inkDark.sand` ditambahkan.
@@ -50,7 +50,7 @@ Diperbarui: 11 Desember 2026
 - **23/24**: FAQ ditulis ulang dari `help-center.tsx`; tambahan resmi soal streak/XP dan Tilawah masih menunggu teks pemilik. Placeholder tanggal tidak diisi.
 - **26–29**: memakai `AuthFrame`, status server di layar Masuk, dan validasi min 8.
 - **Ikon**: memakai Feather 2px yang sudah ada, bukan `lucide-react-native` (keputusan tercatat).
-- **Bahasa**: layar baru masih Indonesia; terjemahan EN lewat `LanguageContext` ditunda.
+- **Bahasa**: seluruh layar, ringkasan materi, dokumen hukum, FAQ, dialog, toast, dan pesan layanan sudah bilingual (ID/EN) lewat `LanguageContext` + `src/utils/teks.ts` + `src/utils/pesan.ts`. Saran statistik dan chat AI dari server juga mengikuti bahasa.
 - **StreakPill**: memakai ikon `zap`; belum ada aset api/ekspresi maskot.
 - **PDF**: penampil Google tanpa kontrol halaman (perilaku lama).
 
