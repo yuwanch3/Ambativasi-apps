@@ -2,7 +2,7 @@
   "expo": {
     "name": "Ambativasi",
     "slug": "misa-misacom",
-    "version": "1.2.3",
+    "version": "1.2.4",
     "orientation": "portrait",
     "icon": "./assets/images/ambativasi-icon.png",
     "scheme": "ambativasi",
@@ -13,7 +13,7 @@
       "supportsTablet": true
     },
     "android": {
-      "versionCode": 10203,
+      "versionCode": 10204,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",

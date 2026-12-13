@@ -2,7 +2,7 @@
 
 **Ambativasi** adalah aplikasi mobile belajar yang menggabungkan **materi pembelajaran**, **latihan soal (ujian)**, dan **latihan membaca Al-Qur'an berbasis suara** dalam satu platform. Dibangun dengan **React Native (Expo SDK 54)** dan memanfaatkan **backend API + database terpusat** sehingga progres belajar tersinkron di semua perangkat. Tampilan memakai sistem desain **Tinta** dengan mode terang dan gelap.
 
-> **Versi saat ini:** 1.2.3 · Package: `org.misa.ambativasi`
+> **Versi saat ini:** 1.2.4 · Package: `org.misa.ambativasi`
 
 ---
 
@@ -120,7 +120,11 @@ src/
 
 ## Changelog
 
-### v1.2.3 (terbaru)
+### v1.2.4 (terbaru)
+
+- **Tautan bawah layar Masuk, Daftar, dan Lupa kata sandi tidak lagi tertutup tombol navigasi HP**: kerangka layar auth sekarang memakai safe area bawah, sehingga teks "Belum punya akun? Daftar", "Sudah punya akun? Masuk", dan "Kembali ke login" berhenti di atas tombol back/home/gesture Android. Jarak bawah konten juga ditambah agar tidak menempel ke tepi.
+
+### v1.2.3
 
 - **Riwayat layar tidak menumpuk lagi**: pindah ke tab Belajar dari Beranda kini memakai navigasi tab, bukan menumpuk layar baru di atas tab. Sebelumnya pola ini membuat rute tab yang sama bertumpuk dan tombol back memutar ulang halaman lama.
 - **Selesai sesi kembali dengan memangkas riwayat**: tombol "Selesai" pada layar hasil kini memakai `dismissTo`, sehingga soal, hasil, dan pembahasan ditutup sekaligus menuju daftar seri.

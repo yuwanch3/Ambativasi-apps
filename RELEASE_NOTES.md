@@ -1,10 +1,7 @@
-## Ambativasi v1.2.3
+## Ambativasi v1.2.4
 
-- **Riwayat layar tidak menumpuk lagi**: pindah dari Beranda ke tab Belajar sekarang berpindah tab, bukan menumpuk tab baru. Tombol back tidak lagi memutar ulang halaman yang sudah dilewati.
-- **Selesai sesi memangkas riwayat**: tombol "Selesai" di layar hasil menutup soal, hasil, dan pembahasan sekaligus, lalu kembali ke daftar seri.
-- **Login dan logout bersih**: riwayat layar auth dibuang setelah masuk; setelah keluar seluruh layar lama ditutup dan kembali ke layar Masuk.
-- **Back di Beranda keluar dari aplikasi**, sesuai perilaku aplikasi Android pada umumnya.
-- **Tanya Amba dari halaman materi** berpindah ke tab Tanya tanpa membuat salinan tab.
-- Perbaikan layar putih dan gerbang sesi dari 1.2.2 tetap berlaku.
+- **Tautan bawah layar auth tidak lagi tertutup tombol navigasi HP**: layar Masuk, Daftar, dan Lupa kata sandi kini memakai safe area bawah, jadi teks "Belum punya akun? Daftar", "Sudah punya akun? Masuk", dan "Kembali ke login" tampil utuh di atas tombol back/home/gesture Android.
+- Jarak bawah konten auth ditambah agar tidak menempel ke tepi layar.
+- Seluruh perbaikan v1.2.3 (riwayat navigasi dan alur sesi) tetap berlaku.
 
-APK dan source ZIP tersedia di bawah. Pasang versi ini menimpa 1.2.2.
+APK dan source ZIP tersedia di bawah. Pasang versi ini menimpa 1.2.3.

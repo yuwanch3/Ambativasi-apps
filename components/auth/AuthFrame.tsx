@@ -15,14 +15,14 @@ type Props = {
  */
 export function AuthFrame({ children, onBack }: Props) {
   return (
-    <ScreenShell scroll={false} contentStyle={{ paddingTop: 0 }}>
+    <ScreenShell scroll={false} contentStyle={{ paddingTop: 0 }} edges={["top", "bottom"]}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={{ flexGrow: 1, paddingTop: 8, paddingBottom: 12 }}
+          contentContainerStyle={{ flexGrow: 1, paddingTop: 8, paddingBottom: 24 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
