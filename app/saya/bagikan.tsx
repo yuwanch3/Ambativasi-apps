@@ -9,15 +9,16 @@ import {
   InkButton,
   InkInput,
   InkShadow,
-  Mascot,
   ScreenShell,
   Stamp,
+  UserAvatar,
 } from "../../components/ink";
 import { useLanguage } from "../../context/LanguageContext";
 import { KATALOG } from "../../src/data/katalog";
 import { useProgres, useSession } from "../../src/hooks/useSession";
 import { getLeaderboard } from "../../src/services/progressApi";
 import { useInk } from "../../src/theme";
+import { fotoProfil } from "../../src/utils/foto";
 import { levelInfo, seriProgres } from "../../src/utils/learning";
 import { namaMapel } from "../../src/utils/teks";
 
@@ -142,7 +143,7 @@ export default function BagikanProgresScreen() {
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-              <Mascot size={52} />
+              <UserAvatar photo={fotoProfil(user?.profile_image)} size={52} />
               <View style={{ flex: 1 }}>
                 <Text
                   numberOfLines={1}
