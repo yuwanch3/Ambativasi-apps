@@ -2,7 +2,6 @@ import React, { useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -12,6 +11,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon, InkInput, InkPressable, InkShadow } from "../../components/ink";
+import { useLanguage } from "../../context/LanguageContext";
 import type { SurahOption } from "../../src/data/tilawah/juzAmmaPart1";
 import { useInk } from "../../src/theme";
 
@@ -36,6 +36,7 @@ export function SurahSheet({
   onClose,
 }: Props) {
   const { palette, font, radius, overlay } = useInk();
+  const { tr } = useLanguage();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [cari, setCari] = useState("");
@@ -63,13 +64,10 @@ export function SurahSheet({
           style={{ flex: 1 }}
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Tutup pilih surah"
+          accessibilityLabel={tr("Tutup pilih surah", "Close surah picker")}
         />
 
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          keyboardVerticalOffset={0}
-        >
+        <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={0}>
           <View
             style={{
               height: tinggiPanel,
@@ -107,11 +105,11 @@ export function SurahSheet({
                   lineHeight: 36,
                 }}
               >
-                Pilih surah
+                {tr("Pilih surah", "Choose surah")}
               </Text>
               <InkPressable
                 onPress={onClose}
-                accessibilityLabel="Tutup"
+                accessibilityLabel={tr("Tutup", "Close")}
                 pressedStyle={{ transform: [{ translateX: 2 }, { translateY: 2 }] }}
                 style={{
                   width: 44,
@@ -131,7 +129,7 @@ export function SurahSheet({
             <InkInput
               value={cari}
               onChangeText={setCari}
-              placeholder="Cari surah"
+              placeholder={tr("Cari surah", "Search surah")}
               style={{ marginTop: 18 }}
             />
 
@@ -151,7 +149,7 @@ export function SurahSheet({
                     marginTop: 20,
                   }}
                 >
-                  Surah tidak ditemukan.
+                  {tr("Surah tidak ditemukan.", "No surah found.")}
                 </Text>
               ) : null}
 
@@ -164,7 +162,10 @@ export function SurahSheet({
                     <InkPressable
                       onPress={() => onSelect(index)}
                       accessibilityRole="button"
-                      accessibilityLabel={`${surah.name}, ${surah.verses.length} ayat`}
+                      accessibilityLabel={tr(
+                        `${surah.name}, ${surah.verses.length} ayat`,
+                        `${surah.name}, ${surah.verses.length} ayahs`,
+                      )}
                       accessibilityState={{ selected: aktif }}
                       pressedStyle={{ transform: [{ translateX: 2 }, { translateY: 2 }] }}
                       style={{
@@ -222,8 +223,13 @@ export function SurahSheet({
                             fontSize: 14,
                           }}
                         >
-                          {surah.verses.length} ayat
-                          {aktif ? ` · sedang dibaca, ayat ${activeAyah}` : ""}
+                          {tr(`${surah.verses.length} ayat`, `${surah.verses.length} ayahs`)}
+                          {aktif
+                            ? tr(
+                                ` · sedang dibaca, ayat ${activeAyah}`,
+                                ` · now reading, ayah ${activeAyah}`,
+                              )
+                            : ""}
                         </Text>
                       </View>
 

@@ -164,10 +164,15 @@ export function correctAnswerText(soal: SoalAI): string {
 }
 
 /** Huruf jawaban pengguna untuk ditampilkan di kartu review. */
-export function userAnswerText(soal: SoalAI, jawaban: QuizAnswer | undefined): string {
-  if (jawaban === undefined) return "Belum dijawab";
-  if (Array.isArray(jawaban)) return jawaban.length ? jawaban.join(", ") : "Belum dijawab";
-  if (jawaban.trim() === "") return "Belum dijawab";
+export function userAnswerText(
+  soal: SoalAI,
+  jawaban: QuizAnswer | undefined,
+  language: "id" | "en" = "id",
+): string {
+  const kosong = language === "en" ? "Not answered" : "Belum dijawab";
+  if (jawaban === undefined) return kosong;
+  if (Array.isArray(jawaban)) return jawaban.length ? jawaban.join(", ") : kosong;
+  if (jawaban.trim() === "") return kosong;
   if (soal.tipe_soal === "fill_blank") return jawaban;
   if (soal.pilihan && jawaban in soal.pilihan) {
     return `${jawaban}. ${soal.pilihan[jawaban as keyof typeof soal.pilihan]}`;

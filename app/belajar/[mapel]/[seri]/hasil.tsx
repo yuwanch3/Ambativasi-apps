@@ -11,6 +11,7 @@ import {
   RingProgress,
   ScreenShell,
 } from "../../../../components/ink";
+import { getActiveLanguage, useLanguage } from "../../../../context/LanguageContext";
 import { getSeri } from "../../../../src/data/katalog";
 import { useProgres } from "../../../../src/hooks/useSession";
 import { catatSesi, type CatatSesiResponse } from "../../../../src/services/progressApi";
@@ -21,10 +22,17 @@ import {
   clearQuizResult,
   type QuizResult,
 } from "../../../../src/utils/quiz";
-import { jumlahLangkah, routeSoal, seriProgres, UJI_BUKA_SKOR } from "../../../../src/utils/learning";
+import {
+  jumlahLangkah,
+  routeSoal,
+  seriProgres,
+  UJI_BUKA_SKOR,
+} from "../../../../src/utils/learning";
+import { labelSeri } from "../../../../src/utils/teks";
 
 export default function HasilScreen() {
   const { palette, font, radius } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
   const { data: progres, refresh } = useProgres();
   const [hasil, setHasil] = useState<QuizResult | null>(null);
@@ -58,7 +66,13 @@ export default function HasilScreen() {
         refresh();
       } catch (error) {
         if (!aktif) return;
-        setGalat(error instanceof Error ? error.message : "Hasil belum tersimpan di server.");
+        setGalat(
+          error instanceof Error
+            ? error.message
+            : getActiveLanguage() === "en"
+              ? "The result has not been saved to the server."
+              : "Hasil belum tersimpan di server.",
+        );
       }
     };
     jalankan();
@@ -77,9 +91,17 @@ export default function HasilScreen() {
 
   if (!hasil) {
     return (
-      <ScreenShell header={{ title: "Hasil tidak ditemukan", onBack: () => router.replace("/belajar") }}>
+      <ScreenShell
+        header={{
+          title: tr("Hasil tidak ditemukan", "Result not found"),
+          onBack: () => router.replace("/belajar"),
+        }}
+      >
         <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 15, lineHeight: 22 }}>
-          Mulai sesi Latih atau Uji dari jalur pelajaran untuk melihat hasil di sini.
+          {tr(
+            "Mulai sesi Latih atau Uji dari jalur pelajaran untuk melihat hasil di sini.",
+            "Start a Practice or Exam session from your learning path to see results here.",
+          )}
         </Text>
       </ScreenShell>
     );
@@ -90,9 +112,9 @@ export default function HasilScreen() {
   const langkah = jumlahLangkah(seriProgres(progres, meta.mapel, meta.seri));
   const ujiTerbuka = tersimpan?.uji_terbuka ?? (skor >= UJI_BUKA_SKOR && meta.mode === "latih");
   const angka = [
-    { nilai: `+${tersimpan?.xp_gained ?? 0}`, label: "XP baru" },
-    { nilai: `${tersimpan?.streak ?? 0}`, label: "hari streak" },
-    { nilai: `${langkah}/3`, label: "langkah seri" },
+    { nilai: `+${tersimpan?.xp_gained ?? 0}`, label: tr("XP baru", "new XP") },
+    { nilai: `${tersimpan?.streak ?? 0}`, label: tr("hari streak", "day streak") },
+    { nilai: `${langkah}/3`, label: tr("langkah seri", "series steps") },
   ];
 
   const keHasil = (nomor: number) =>
@@ -122,8 +144,8 @@ export default function HasilScreen() {
             marginTop: 4,
           }}
         >
-          {(meta.mode === "uji" ? "UJI SELESAI" : "LATIHAN SELESAI") +
-            (nomorSeri ? ` · SERI ${nomorSeri}` : "")}
+          {(meta.mode === "uji" ? tr("UJI SELESAI", "EXAM COMPLETE") : tr("LATIHAN SELESAI", "PRACTICE COMPLETE")) +
+            (nomorSeri ? ` · ${labelSeri(nomorSeri, language).toUpperCase()}` : "")}
         </Text>
         <Text
           style={{
@@ -134,7 +156,8 @@ export default function HasilScreen() {
             textAlign: "center",
           }}
         >
-          {benar} dari {total} <Text style={{ backgroundColor: palette.mark }}>benar</Text>
+          {tr(`${benar} dari ${total}`, `${benar} of ${total}`)}{" "}
+          <Text style={{ backgroundColor: palette.mark }}>{tr("benar", "correct")}</Text>
         </Text>
       </View>
 
@@ -175,7 +198,7 @@ export default function HasilScreen() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <Icon name="alert-circle" size={16} color={palette.vermilion} />
             <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 13 }}>
-              Hasil belum tersimpan
+              {tr("Hasil belum tersimpan", "Result not saved")}
             </Text>
           </View>
           <Text style={{ color: palette.ink, fontFamily: font.body, fontSize: 13, lineHeight: 19 }}>
@@ -188,14 +211,17 @@ export default function HasilScreen() {
             <>
               <Icon name="check-circle" size={16} color={palette.blue} />
               <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 13 }}>
-                Progres, XP, dan streak sudah tersimpan.
+                {tr(
+                  "Progres, XP, dan streak sudah tersimpan.",
+                  "Progress, XP, and streak have been saved.",
+                )}
               </Text>
             </>
           ) : (
             <>
               <ActivityIndicator size="small" color={palette.mute} />
               <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 13 }}>
-                Menyimpan hasil…
+                {tr("Menyimpan hasil…", "Saving result…")}
               </Text>
             </>
           )}
@@ -212,10 +238,10 @@ export default function HasilScreen() {
           }}
         >
           <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 15 }}>
-            Jawabanmu
+            {tr("Jawabanmu", "Your answers")}
           </Text>
           <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 13 }}>
-            Ketuk untuk membahas
+            {tr("Ketuk untuk membahas", "Tap to review")}
           </Text>
         </View>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -225,7 +251,10 @@ export default function HasilScreen() {
               <InkPressable
                 key={index}
                 onPress={() => keHasil(index)}
-                accessibilityLabel={`Soal ${index + 1}: ${cocok ? "benar" : "salah"}, ketuk untuk membahas`}
+                accessibilityLabel={tr(
+                  `Soal ${index + 1}: ${cocok ? "benar" : "salah"}, ketuk untuk membahas`,
+                  `Question ${index + 1}: ${cocok ? "correct" : "incorrect"}, tap to review`,
+                )}
                 style={{
                   width: 44,
                   height: 44,
@@ -251,15 +280,15 @@ export default function HasilScreen() {
       <View style={{ gap: 10, marginTop: 24 }}>
         {meta.mode === "latih" && ujiTerbuka ? (
           <InkButton
-            label="Lanjut ke Uji"
+            label={tr("Lanjut ke Uji", "Continue to Exam")}
             iconRight="arrow-right"
             onPress={() => router.replace(routeSoal(meta.mapel, meta.seri, "uji"))}
           />
         ) : (
-          <InkButton label="Selesai" icon="check" onPress={selesai} />
+          <InkButton label={tr("Selesai", "Done")} icon="check" onPress={selesai} />
         )}
         <InkButton
-          label="Bahas semua jawaban"
+          label={tr("Bahas semua jawaban", "Review all answers")}
           variant="secondary"
           icon="list"
           onPress={() => keHasil(0)}

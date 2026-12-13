@@ -30,16 +30,16 @@ export const lightColors: ThemeColors = {
   isDark: false,
 };
 
-// MODE GELAP ELEGAN (Deep Slate & Charcoal - tidak hitam mentah/legam)
+// MODE GELAP: charcoal hangat yang lebih redup, bukan hitam pekat.
 export const darkColors: ThemeColors = {
-  background: "#0F172A", // Slate 900
-  card: "#1E293B",       // Slate 800
-  text: "#F8FAFC",       // Slate 50
-  subtext: "#94A3B8",    // Slate 400
-  border: "#334155",      // Slate 700
-  divider: "#334155",
-  inputBg: "#0F172A",
-  modalOverlay: "rgba(0, 0, 0, 0.75)",
+  background: "#151419",
+  card: "#201F26",
+  text: "#E6E0D4",
+  subtext: "#A29DA6",
+  border: "#3A3843",
+  divider: "#3A3843",
+  inputBg: "#201F26",
+  modalOverlay: "rgba(0, 0, 0, 0.78)",
   statusBarStyle: "light-content",
   isDark: true,
 };
@@ -55,6 +55,12 @@ const ThemeContext = createContext<ThemeContextType>({
   setThemeMode: () => {},
   colors: lightColors,
 });
+
+/** Warna aktif di luar React (mis. ErrorBoundary), diperbarui oleh provider. */
+let activeColors: ThemeColors = lightColors;
+export function getActiveColors(): ThemeColors {
+  return activeColors;
+}
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const systemScheme = useColorScheme();
@@ -87,6 +93,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   } else if (themeMode === "sistem") {
     colors = systemScheme === "dark" ? darkColors : lightColors;
   }
+  activeColors = colors;
 
   return (
     <ThemeContext.Provider value={{ themeMode, setThemeMode, colors }}>

@@ -1,4 +1,5 @@
 import API_URL, { apiFetch } from "../../config";
+import { pesanAktif } from "../utils/pesan";
 import type { SessionUser } from "./sessionStore";
 
 /** Panggilan autentikasi dasar. Semua respons server dibaca sebagai JSON. */
@@ -8,7 +9,7 @@ async function bacaJson(response: Response): Promise<any> {
   try {
     return JSON.parse(teks);
   } catch {
-    throw new Error("Respon server tidak valid.");
+    throw new Error(pesanAktif("Respon server tidak valid.", "Invalid server response."));
   }
 }
 
@@ -26,7 +27,7 @@ export async function masuk(email: string, password: string): Promise<LoginHasil
   });
   const data = await bacaJson(response);
   if (!data.success) {
-    throw new Error(data.message || "Email atau kata sandi salah.");
+    throw new Error(data.message || pesanAktif("Email atau kata sandi salah.", "Incorrect email or password."));
   }
   const user = data.user ?? {};
   return {
@@ -37,7 +38,7 @@ export async function masuk(email: string, password: string): Promise<LoginHasil
       profile_image: user.profile_image ?? null,
     },
     token: user.auth_token ?? null,
-    message: data.message || "Berhasil masuk.",
+    message: data.message || pesanAktif("Berhasil masuk.", "Signed in successfully."),
   };
 }
 
@@ -53,9 +54,9 @@ export async function daftarAkun(
   });
   const data = await bacaJson(response);
   if (!(data.success || data.status === "success")) {
-    throw new Error(data.message || "Pendaftaran gagal.");
+    throw new Error(data.message || pesanAktif("Pendaftaran gagal.", "Sign up failed."));
   }
-  return data.message || "Akun berhasil dibuat. Silakan masuk.";
+  return data.message || pesanAktif("Akun berhasil dibuat. Silakan masuk.", "Account created. Please sign in.");
 }
 
 export async function lupaKataSandi(email: string): Promise<string> {
@@ -66,9 +67,9 @@ export async function lupaKataSandi(email: string): Promise<string> {
   });
   const data = await bacaJson(response);
   if (!(data.success || data.status === "success")) {
-    throw new Error(data.message || "Permintaan reset gagal dikirim.");
+    throw new Error(data.message || pesanAktif("Permintaan reset gagal dikirim.", "Could not send the reset request."));
   }
-  return data.message || "Petunjuk reset sudah dikirim.";
+  return data.message || pesanAktif("Petunjuk reset sudah dikirim.", "Reset instructions have been sent.");
 }
 
 export async function simpanKataSandiBaru(
@@ -83,7 +84,7 @@ export async function simpanKataSandiBaru(
   });
   const data = await bacaJson(response);
   if (!(data.success || data.status === "success")) {
-    throw new Error(data.message || "Kata sandi gagal diperbarui.");
+    throw new Error(data.message || pesanAktif("Kata sandi gagal diperbarui.", "Could not update the password."));
   }
-  return data.message || "Kata sandi berhasil diperbarui.";
+  return data.message || pesanAktif("Kata sandi berhasil diperbarui.", "Password updated successfully.");
 }

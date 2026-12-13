@@ -41,6 +41,7 @@ export type Mapel = {
   namaEn: string;
   /** label pendek untuk pemilih Statistik */
   pendekId: string;
+  pendekEn: string;
   /** kunci cap di components/ink/Stamp */
   stamp: "petrofisika" | "chemicalEor" | "nihongo" | "tajwid";
   seri: Seri[];
@@ -157,6 +158,7 @@ export const KATALOG: Mapel[] = [
     namaId: "Petrofisika",
     namaEn: "Petrophysics",
     pendekId: "Petro",
+    pendekEn: "Petro",
     stamp: "petrofisika",
     seri: SERI_PETROFISIKA,
   },
@@ -165,6 +167,7 @@ export const KATALOG: Mapel[] = [
     namaId: "Chemical EOR",
     namaEn: "Chemical EOR",
     pendekId: "EOR",
+    pendekEn: "EOR",
     stamp: "chemicalEor",
     seri: SERI_CHEMICAL_EOR,
   },
@@ -173,6 +176,7 @@ export const KATALOG: Mapel[] = [
     namaId: "Bahasa Jepang",
     namaEn: "Japanese",
     pendekId: "Nihongo",
+    pendekEn: "Japanese",
     stamp: "nihongo",
     seri: SERI_NIHONGO,
   },
@@ -181,6 +185,7 @@ export const KATALOG: Mapel[] = [
     namaId: "Tajwid",
     namaEn: "Tajweed",
     pendekId: "Tajwid",
+    pendekEn: "Tajweed",
     stamp: "tajwid",
     seri: SERI_TAJWID,
   },

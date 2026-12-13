@@ -3,6 +3,7 @@ import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Image, ScrollView, Text, View } from "react-native";
 
 import { Icon, InkPressable, InkShadow, ScreenShell } from "../../components/ink";
+import { useLanguage } from "../../context/LanguageContext";
 import { getLeaderboard, type LeaderboardEntry } from "../../src/services/progressApi";
 import { useInk } from "../../src/theme";
 import { fotoProfil } from "../../src/utils/foto";
@@ -56,6 +57,8 @@ function Avatar({
 
 function Podium({ ranking }: { ranking: Record<number, LeaderboardEntry> }) {
   const { palette, font } = useInk();
+  const { language } = useLanguage();
+  const angka = language === "en" ? "en-GB" : "id-ID";
 
   return (
     <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
@@ -79,7 +82,7 @@ function Podium({ ranking }: { ranking: Record<number, LeaderboardEntry> }) {
               {entry.username}
             </Text>
             <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 12 }}>
-              {entry.total_xp.toLocaleString("id-ID")} XP
+              {entry.total_xp.toLocaleString(angka)} XP
             </Text>
             <View
               style={{
@@ -115,6 +118,8 @@ function Podium({ ranking }: { ranking: Record<number, LeaderboardEntry> }) {
 
 function BarisPeringkat({ entry }: { entry: LeaderboardEntry }) {
   const { palette, font } = useInk();
+  const { language } = useLanguage();
+  const angka = language === "en" ? "en-GB" : "id-ID";
   return (
     <View
       style={{
@@ -150,7 +155,7 @@ function BarisPeringkat({ entry }: { entry: LeaderboardEntry }) {
       </Text>
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4 }}>
         <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 16 }}>
-          {entry.total_xp.toLocaleString("id-ID")}
+          {entry.total_xp.toLocaleString(angka)}
         </Text>
         <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 12 }}>XP</Text>
       </View>
@@ -160,6 +165,8 @@ function BarisPeringkat({ entry }: { entry: LeaderboardEntry }) {
 
 function KartuKamu({ entry }: { entry: LeaderboardEntry }) {
   const { palette, font, radius } = useInk();
+  const { language, tr } = useLanguage();
+  const angka = language === "en" ? "en-GB" : "id-ID";
   const level = levelInfo(entry.total_xp, entry.level);
   return (
     <InkShadow offset={3} radius={radius.lg}>
@@ -189,13 +196,18 @@ function KartuKamu({ entry }: { entry: LeaderboardEntry }) {
         </Text>
         <Avatar entry={entry} size={44} background={palette.white} />
         <View style={{ flex: 1 }}>
-          <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 16 }}>Kamu</Text>
+          <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 16 }}>
+            {tr("Kamu", "You")}
+          </Text>
           <Text numberOfLines={1} style={{ color: palette.ink, fontFamily: font.body, fontSize: 12 }}>
-            Lv. {level.level} · {level.sisaXp} XP lagi ke Lv. {level.level + 1}
+            {tr(
+              `Lv. ${level.level} · ${level.sisaXp} XP lagi ke Lv. ${level.level + 1}`,
+              `Lv. ${level.level} · ${level.sisaXp} XP to Lv. ${level.level + 1}`,
+            )}
           </Text>
         </View>
         <Text style={{ color: palette.ink, fontFamily: font.display, fontSize: 18 }}>
-          {entry.total_xp.toLocaleString("id-ID")}
+          {entry.total_xp.toLocaleString(angka)}
         </Text>
       </View>
     </InkShadow>
@@ -204,6 +216,7 @@ function KartuKamu({ entry }: { entry: LeaderboardEntry }) {
 
 export default function PeringkatScreen() {
   const { palette, font } = useInk();
+  const { tr } = useLanguage();
   const [data, setData] = useState<LeaderboardEntry[]>([]);
   const [saya, setSaya] = useState<LeaderboardEntry | null>(null);
   const [memuat, setMemuat] = useState(true);
@@ -216,11 +229,15 @@ export default function PeringkatScreen() {
       setData(hasil.leaderboard ?? []);
       setSaya(hasil.me);
     } catch (error) {
-      setGalat(error instanceof Error ? error.message : "Peringkat gagal dimuat.");
+      setGalat(
+        error instanceof Error
+          ? error.message
+          : tr("Peringkat gagal dimuat.", "The leaderboard could not be loaded."),
+      );
     } finally {
       setMemuat(false);
     }
-  }, []);
+  }, [tr]);
 
   useFocusEffect(
     useCallback(() => {
@@ -242,10 +259,10 @@ export default function PeringkatScreen() {
       >
         <View style={{ paddingHorizontal: 20 }}>
           <Text style={{ color: palette.ink, fontFamily: font.display, fontSize: 34, lineHeight: 40 }}>
-            Peringkat
+            {tr("Peringkat", "Leaderboard")}
           </Text>
           <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 15, marginTop: 2 }}>
-            Diurutkan dari total XP
+            {tr("Diurutkan dari total XP", "Ranked by total XP")}
           </Text>
         </View>
 
@@ -268,7 +285,7 @@ export default function PeringkatScreen() {
             </Text>
             <InkPressable
               onPress={muat}
-              accessibilityLabel="Coba lagi memuat peringkat"
+              accessibilityLabel={tr("Coba lagi memuat peringkat", "Retry loading the leaderboard")}
               style={{
                 minHeight: 44,
                 paddingHorizontal: 18,
@@ -280,7 +297,7 @@ export default function PeringkatScreen() {
               }}
             >
               <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 14 }}>
-                Coba lagi
+                {tr("Coba lagi", "Try again")}
               </Text>
             </InkPressable>
           </View>
@@ -294,7 +311,10 @@ export default function PeringkatScreen() {
               paddingVertical: 40,
             }}
           >
-            Belum ada peringkat. Selesaikan satu sesi Latih untuk masuk daftar.
+            {tr(
+              "Belum ada peringkat. Selesaikan satu sesi Latih untuk masuk daftar.",
+              "No ranking yet. Finish one Practice session to join the list.",
+            )}
           </Text>
         ) : (
           <>

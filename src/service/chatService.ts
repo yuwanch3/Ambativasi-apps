@@ -15,6 +15,8 @@ export type ChatContextInput = {
   mapel?: string;
   seri?: string;
   fokus_id?: string;
+  /** "en" meminta jawaban bahasa Inggris; diabaikan server versi lama. */
+  bahasa?: string;
 };
 
 export type ChatResult = {

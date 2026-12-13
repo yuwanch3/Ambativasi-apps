@@ -12,9 +12,11 @@ import {
   ScreenShell,
   Stamp,
 } from "../../components/ink";
+import { useLanguage } from "../../context/LanguageContext";
 import { KATALOG, type MapelId } from "../../src/data/katalog";
 import { getStatistik, type StatistikResponse, type StatistikSaran } from "../../src/services/progressApi";
 import { useInk } from "../../src/theme";
+import { namaMapel, pendekMapel } from "../../src/utils/teks";
 
 const SOAL_MATERI = 10;
 const SOAL_UJIAN = 50;
@@ -27,26 +29,37 @@ function warnaSaran(kode: string, mark: string, vermilionTint: string, white: st
 
 export default function StatistikScreen() {
   const { palette, font, radius } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
   const [mapelId, setMapelId] = useState<MapelId>("petrofisika");
   const [data, setData] = useState<StatistikResponse | null>(null);
   const [memuat, setMemuat] = useState(true);
   const [galat, setGalat] = useState<string | null>(null);
+  const angka = language === "en" ? "en-GB" : "id-ID";
 
   const mapel = KATALOG.find((item) => item.id === mapelId) ?? KATALOG[0];
 
-  const muat = useCallback(async (id: MapelId) => {
-    setMemuat(true);
-    setGalat(null);
-    try {
-      setData(await getStatistik(id));
-    } catch (error) {
-      setData(null);
-      setGalat(error instanceof Error ? error.message : "Statistik gagal dimuat.");
-    } finally {
-      setMemuat(false);
-    }
-  }, []);
+  const muat = useCallback(
+    async (id: MapelId) => {
+      setMemuat(true);
+      setGalat(null);
+      try {
+        setData(await getStatistik(id, language));
+      } catch (error) {
+        setData(null);
+        setGalat(
+          error instanceof Error
+            ? error.message
+            : language === "en"
+              ? "Statistics could not be loaded."
+              : "Statistik gagal dimuat.",
+        );
+      } finally {
+        setMemuat(false);
+      }
+    },
+    [language],
+  );
 
   useEffect(() => {
     muat(mapelId);
@@ -59,7 +72,7 @@ export default function StatistikScreen() {
   return (
     <ScreenShell
       header={{
-        title: "Statistik progress",
+        title: tr("Statistik progress", "Progress statistics"),
         onBack: () => (router.canGoBack() ? router.back() : router.replace("/saya")),
       }}
       contentStyle={{ paddingBottom: 48 }}
@@ -78,7 +91,7 @@ export default function StatistikScreen() {
               <InkPressable
                 onPress={() => setMapelId(item.id)}
                 accessibilityState={{ selected: aktif }}
-                accessibilityLabel={`Statistik ${item.namaId}`}
+                accessibilityLabel={tr(`Statistik ${item.namaId}`, `${item.namaEn} statistics`)}
                 style={{
                   alignItems: "center",
                   gap: 5,
@@ -94,7 +107,7 @@ export default function StatistikScreen() {
                   numberOfLines={1}
                   style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 13 }}
                 >
-                  {item.pendekId}
+                  {pendekMapel(item, language)}
                 </Text>
               </InkPressable>
             </InkShadow>
@@ -108,7 +121,7 @@ export default function StatistikScreen() {
           numberOfLines={1}
           style={{ flex: 1, color: palette.ink, fontFamily: font.display, fontSize: 26 }}
         >
-          {mapel.namaId}
+          {namaMapel(mapel, language)}
         </Text>
       </View>
 
@@ -126,7 +139,7 @@ export default function StatistikScreen() {
           </Text>
           <InkPressable
             onPress={() => muat(mapelId)}
-            accessibilityLabel="Coba lagi memuat statistik"
+            accessibilityLabel={tr("Coba lagi memuat statistik", "Retry loading statistics")}
             style={{
               minHeight: 44,
               paddingHorizontal: 18,
@@ -138,21 +151,23 @@ export default function StatistikScreen() {
             }}
           >
             <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 14 }}>
-              Coba lagi
+              {tr("Coba lagi", "Try again")}
             </Text>
           </InkPressable>
         </View>
       ) : (
         <View style={{ gap: 12, marginTop: 16 }}>
           <KartuNilai
-            judul="Materi"
-            catatan={`${SOAL_MATERI} soal per sesi`}
+            judul={tr("Materi", "Practice")}
+            catatan={tr(`${SOAL_MATERI} soal per sesi`, `${SOAL_MATERI} questions per session`)}
             nilai={data?.materi ?? { terbaik: 0, rata2: 0, kali: 0 }}
+            angka={angka}
           />
           <KartuNilai
-            judul="Ujian"
-            catatan={`${SOAL_UJIAN} soal per sesi`}
+            judul={tr("Ujian", "Exam")}
+            catatan={tr(`${SOAL_UJIAN} soal per sesi`, `${SOAL_UJIAN} questions per session`)}
             nilai={data?.ujian ?? { terbaik: 0, rata2: 0, kali: 0 }}
+            angka={angka}
           />
 
           {data?.saran?.length ? (
@@ -165,7 +180,7 @@ export default function StatistikScreen() {
                   marginBottom: 12,
                 }}
               >
-                Saran untuk kamu
+                {tr("Saran untuk kamu", "Suggestions for you")}
               </Text>
               <View style={{ gap: 12 }}>
                 {data.saran.slice(0, 3).map((saran) => (
@@ -242,12 +257,15 @@ function KartuNilai({
   judul,
   catatan,
   nilai,
+  angka,
 }: {
   judul: string;
   catatan: string;
   nilai: { terbaik: number; rata2: number; kali: number };
+  angka: string;
 }) {
   const { palette, font } = useInk();
+  const { tr } = useLanguage();
   return (
     <InkCard contentStyle={{ padding: 16, gap: 12 }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -255,9 +273,9 @@ function KartuNilai({
         <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 13 }}>{catatan}</Text>
       </View>
       <View style={{ flexDirection: "row" }}>
-        <Kolom nilai={`${nilai.terbaik}`} label="Terbaik" />
-        <Kolom nilai={`${nilai.rata2}`} label="Rata-rata" />
-        <Kolom nilai={`${nilai.kali}`} label="Kali dikerjakan" />
+        <Kolom nilai={nilai.terbaik.toLocaleString(angka)} label={tr("Terbaik", "Best")} />
+        <Kolom nilai={nilai.rata2.toLocaleString(angka)} label={tr("Rata-rata", "Average")} />
+        <Kolom nilai={nilai.kali.toLocaleString(angka)} label={tr("Kali dikerjakan", "Times taken")} />
       </View>
       <ProgressBar value={nilai.rata2} />
     </InkCard>

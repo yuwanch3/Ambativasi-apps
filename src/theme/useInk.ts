@@ -32,6 +32,10 @@ export type InkPalette = {
   blueTint: string;
   vermilionTint: string;
   sand: string;
+  /** Aksen terang khusus tombol aksi (mis. kirim chat); tetap menyala di mode gelap. */
+  highlight: string;
+  /** Teks/ikon di atas highlight; selalu gelap agar kontras. */
+  onHighlight: string;
 };
 
 /**
@@ -51,11 +55,16 @@ export function useInk() {
           white: inkDark.white,
           ink: inkDark.ink,
           mute: inkDark.mute,
+          vermilion: inkDark.vermilion,
+          mark: inkDark.mark,
+          blue: inkDark.blue,
           sand: inkDark.sand,
-          blueTint: withAlpha(ink.blue, 0.24),
-          vermilionTint: withAlpha(ink.vermilion, 0.24),
+          blueTint: withAlpha(inkDark.blue, 0.2),
+          vermilionTint: withAlpha(inkDark.vermilion, 0.2),
+          highlight: "#FFC94A",
+          onHighlight: "#17161C",
         }
-      : { ...ink };
+      : { ...ink, highlight: ink.mark, onHighlight: ink.ink };
 
     return {
       palette,
@@ -66,8 +75,16 @@ export function useInk() {
       border,
       shadowOffset,
       dotGrid,
-      stamp,
-      overlay: withAlpha(palette.ink, 0.62),
+      stamp: isDark
+        ? {
+            ...stamp,
+            nihongo: { ...stamp.nihongo, bg: inkDark.mark, fg: inkDark.ink },
+            tajwid: { ...stamp.tajwid, bg: inkDark.ink, fg: inkDark.paper },
+            petrofisika: { ...stamp.petrofisika, bg: inkDark.vermilion, fg: inkDark.ink },
+            chemicalEor: { ...stamp.chemicalEor, bg: inkDark.white, fg: inkDark.ink },
+          }
+        : stamp,
+      overlay: isDark ? "rgba(0, 0, 0, 0.72)" : withAlpha(palette.ink, 0.62),
     };
   }, [isDark, themeMode]);
 }

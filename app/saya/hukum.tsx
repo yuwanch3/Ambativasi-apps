@@ -3,30 +3,40 @@ import React, { useState } from "react";
 import { Text, View } from "react-native";
 
 import { InkButton, InkPressable, InkShadow, ScreenShell } from "../../components/ink";
+import { useLanguage } from "../../context/LanguageContext";
 import { PRIVASI, SYARAT } from "../../src/data/legal";
+import { PRIVASI_EN, SYARAT_EN } from "../../src/data/legalEn";
 import { useInk } from "../../src/theme";
 
 type Tab = "privasi" | "syarat";
 
 export default function DokumenHukumScreen() {
   const { palette, font, radius } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
   const params = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(params.tab === "syarat" ? "syarat" : "privasi");
 
   const kembali = () => (router.canGoBack() ? router.back() : router.replace("/saya/pengaturan"));
-  const bagian = tab === "privasi" ? PRIVASI : SYARAT;
+  const bagian =
+    language === "en"
+      ? tab === "privasi"
+        ? PRIVASI_EN
+        : SYARAT_EN
+      : tab === "privasi"
+        ? PRIVASI
+        : SYARAT;
 
   return (
     <ScreenShell
-      header={{ title: "Dokumen hukum", onBack: kembali }}
+      header={{ title: tr("Dokumen hukum", "Legal documents"), onBack: kembali }}
       contentStyle={{ paddingBottom: 40 }}
     >
       <View style={{ flexDirection: "row", gap: 8 }}>
         {(
           [
-            { label: "Kebijakan privasi", value: "privasi" },
-            { label: "Syarat dan ketentuan", value: "syarat" },
+            { label: tr("Kebijakan privasi", "Privacy policy"), value: "privasi" },
+            { label: tr("Syarat dan ketentuan", "Terms and conditions"), value: "syarat" },
           ] as { label: string; value: Tab }[]
         ).map((item) => {
           const aktif = tab === item.value;
@@ -72,7 +82,7 @@ export default function DokumenHukumScreen() {
         }}
       >
         <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 13 }}>
-          Terakhir diperbarui: [TANGGAL]
+          {tr("Terakhir diperbarui", "Last updated")}: [TANGGAL]
         </Text>
 
         {bagian.map((item) => (
@@ -102,7 +112,7 @@ export default function DokumenHukumScreen() {
       </View>
 
       <View style={{ marginTop: 20 }}>
-        <InkButton label="Kembali ke Pengaturan" variant="secondary" onPress={kembali} />
+        <InkButton label={tr("Kembali ke Pengaturan", "Back to Settings")} variant="secondary" onPress={kembali} />
       </View>
     </ScreenShell>
   );

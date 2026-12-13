@@ -11,6 +11,7 @@ import {
   InkPressable,
   ScreenShell,
 } from "../../components/ink";
+import { useLanguage } from "../../context/LanguageContext";
 import { useSession } from "../../src/hooks/useSession";
 import {
   kirimKodeVerifikasi,
@@ -22,10 +23,9 @@ import { useInk } from "../../src/theme";
 
 type Tahap = "kirim" | "kode" | "baru";
 
-const LABEL_TAHAP = ["1 · Kirim kode", "2 · Masukkan kode", "3 · Email baru"];
-
 export default function UbahEmailScreen() {
   const { palette, font, radius } = useInk();
+  const { tr } = useLanguage();
   const router = useRouter();
   const { user } = useSession();
   const [tahap, setTahap] = useState<Tahap>("kirim");
@@ -41,6 +41,12 @@ export default function UbahEmailScreen() {
   const [selesai, setSelesai] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const hitungMundur = sisa > 0;
+
+  const labelTahap = [
+    tr("1 · Kirim kode", "1 · Send code"),
+    tr("2 · Masukkan kode", "2 · Enter code"),
+    tr("3 · Email baru", "3 · New email"),
+  ];
 
   useEffect(() => {
     if (user?.email) {
@@ -68,7 +74,7 @@ export default function UbahEmailScreen() {
   const kirim = useCallback(async () => {
     const bersih = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bersih)) {
-      setGalat("Masukkan alamat email yang valid.");
+      setGalat(tr("Masukkan alamat email yang valid.", "Enter a valid email address."));
       return;
     }
     setGalat(null);
@@ -86,15 +92,19 @@ export default function UbahEmailScreen() {
       setKode("");
       setTahap("kode");
     } catch (error) {
-      setGalat(error instanceof Error ? error.message : "Kode gagal dikirim.");
+      setGalat(
+        error instanceof Error
+          ? error.message
+          : tr("Kode gagal dikirim.", "Could not send the code."),
+      );
     } finally {
       setSibuk(false);
     }
-  }, [email]);
+  }, [email, tr]);
 
   const verifikasi = async () => {
     if (kode.trim().length !== 6) {
-      setGalat("Masukkan 6 digit kode verifikasi.");
+      setGalat(tr("Masukkan 6 digit kode verifikasi.", "Enter the 6-digit verification code."));
       return;
     }
     setGalat(null);
@@ -110,7 +120,11 @@ export default function UbahEmailScreen() {
       setEmailBaru("");
       setTahap("baru");
     } catch (error) {
-      setGalat(error instanceof Error ? error.message : "Kode gagal diverifikasi.");
+      setGalat(
+        error instanceof Error
+          ? error.message
+          : tr("Kode gagal diverifikasi.", "Could not verify the code."),
+      );
     } finally {
       setSibuk(false);
     }
@@ -119,15 +133,25 @@ export default function UbahEmailScreen() {
   const simpan = async () => {
     const bersih = emailBaru.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bersih)) {
-      setGalat("Masukkan alamat email baru yang valid.");
+      setGalat(tr("Masukkan alamat email baru yang valid.", "Enter a valid new email address."));
       return;
     }
     if (bersih === email) {
-      setGalat("Email baru harus berbeda dari email saat ini.");
+      setGalat(
+        tr(
+          "Email baru harus berbeda dari email saat ini.",
+          "The new email must differ from your current email.",
+        ),
+      );
       return;
     }
     if (!ticket) {
-      setGalat("Verifikasi kode terlebih dahulu sebelum mengganti email.");
+      setGalat(
+        tr(
+          "Verifikasi kode terlebih dahulu sebelum mengganti email.",
+          "Verify the code first before changing your email.",
+        ),
+      );
       return;
     }
     setGalat(null);
@@ -137,7 +161,11 @@ export default function UbahEmailScreen() {
       await patchSessionUser({ email: bersih });
       setSelesai(true);
     } catch (error) {
-      setGalat(error instanceof Error ? error.message : "Email gagal diperbarui.");
+      setGalat(
+        error instanceof Error
+          ? error.message
+          : tr("Email gagal diperbarui.", "Could not update the email."),
+      );
     } finally {
       setSibuk(false);
     }
@@ -148,11 +176,11 @@ export default function UbahEmailScreen() {
 
   return (
     <ScreenShell
-      header={{ title: "Ubah email", onBack: kembali }}
+      header={{ title: tr("Ubah email", "Change email"), onBack: kembali }}
       contentStyle={{ paddingBottom: 40 }}
     >
       <View style={{ flexDirection: "row", gap: 6 }}>
-        {LABEL_TAHAP.map((_, index) => (
+        {labelTahap.map((_, index) => (
           <View
             key={index}
             style={{
@@ -168,7 +196,7 @@ export default function UbahEmailScreen() {
         ))}
       </View>
       <View style={{ flexDirection: "row", gap: 6, marginTop: 6 }}>
-        {LABEL_TAHAP.map((label, index) => (
+        {labelTahap.map((label, index) => (
           <Text
             key={label}
             style={{
@@ -185,7 +213,7 @@ export default function UbahEmailScreen() {
 
       <View style={{ gap: 14, marginTop: 22 }}>
         <InkInput
-          label="Email saat ini"
+          label={tr("Email saat ini", "Current email")}
           value={email}
           editable={tahap === "kirim"}
           onChangeText={setEmail}
@@ -196,9 +224,12 @@ export default function UbahEmailScreen() {
             <View style={{ flexDirection: "row", gap: 10 }}>
               <Icon name="mail" size={20} />
               <Text style={{ flex: 1, color: palette.ink, fontFamily: font.body, fontSize: 15, lineHeight: 22 }}>
-                Kode dikirim ke email saat ini,{" "}
-                <Text style={{ fontFamily: font.bodyBold }}>{email}</Text>. Berlaku{" "}
-                {Math.round(ttlKode / 60)} menit. Cek juga folder spam.
+                {tr("Kode dikirim ke email saat ini,", "The code was sent to your current email,")}{" "}
+                <Text style={{ fontFamily: font.bodyBold }}>{email}</Text>.{" "}
+                {tr(
+                  `Berlaku ${Math.round(ttlKode / 60)} menit. Cek juga folder spam.`,
+                  `Valid for ${Math.round(ttlKode / 60)} minutes. Check your spam folder too.`,
+                )}
               </Text>
             </View>
           </InkCard>
@@ -206,26 +237,32 @@ export default function UbahEmailScreen() {
 
         {tahap === "kode" ? (
           <InkInput
-            label="Kode verifikasi"
+            label={tr("Kode verifikasi", "Verification code")}
             value={kode}
             onChangeText={setKode}
             keyboardType="number-pad"
             maxLength={6}
             placeholder="000000"
-            note={`6 digit, sekali pakai.${sisa > 0 ? ` Kirim ulang dalam ${sisa} detik.` : ""}`}
+            note={tr(
+              `6 digit, sekali pakai.${sisa > 0 ? ` Kirim ulang dalam ${sisa} detik.` : ""}`,
+              `6 digits, single use.${sisa > 0 ? ` Resend in ${sisa} seconds.` : ""}`,
+            )}
             style={{ marginTop: 4 }}
           />
         ) : null}
 
         {tahap === "baru" ? (
           <InkInput
-            label="Email baru"
+            label={tr("Email baru", "New email")}
             value={emailBaru}
             onChangeText={setEmailBaru}
             keyboardType="email-address"
             autoComplete="email"
             placeholder="email@contoh.id"
-            note={`Tiket verifikasi berlaku ${Math.round(ttlTiket / 60)} menit.`}
+            note={tr(
+              `Tiket verifikasi berlaku ${Math.round(ttlTiket / 60)} menit.`,
+              `The verification ticket is valid for ${Math.round(ttlTiket / 60)} minutes.`,
+            )}
           />
         ) : null}
 
@@ -241,14 +278,18 @@ export default function UbahEmailScreen() {
 
       <View style={{ gap: 10, marginTop: 28 }}>
         {tahap === "kirim" ? (
-          <InkButton label="Kirim kode" onPress={kirim} loading={sibuk} />
+          <InkButton label={tr("Kirim kode", "Send code")} onPress={kirim} loading={sibuk} />
         ) : tahap === "kode" ? (
           <>
-            <InkButton label="Verifikasi kode" onPress={verifikasi} loading={sibuk} />
+            <InkButton
+              label={tr("Verifikasi kode", "Verify code")}
+              onPress={verifikasi}
+              loading={sibuk}
+            />
             <InkPressable
               onPress={sisa > 0 ? undefined : kirim}
               disabled={sisa > 0 || sibuk}
-              accessibilityLabel="Kirim ulang kode"
+              accessibilityLabel={tr("Kirim ulang kode", "Resend code")}
               accessibilityState={{ disabled: sisa > 0 }}
               style={{
                 minHeight: 52,
@@ -268,22 +309,32 @@ export default function UbahEmailScreen() {
                 }}
               >
                 {sisa > 0
-                  ? `Kirim ulang kode (0:${String(detik).padStart(2, "0")})`
-                  : "Kirim ulang kode"}
+                  ? tr(
+                      `Kirim ulang kode (0:${String(detik).padStart(2, "0")})`,
+                      `Resend code (0:${String(detik).padStart(2, "0")})`,
+                    )
+                  : tr("Kirim ulang kode", "Resend code")}
               </Text>
             </InkPressable>
           </>
         ) : (
-          <InkButton label="Simpan email baru" onPress={simpan} loading={sibuk} />
+          <InkButton
+            label={tr("Simpan email baru", "Save new email")}
+            onPress={simpan}
+            loading={sibuk}
+          />
         )}
       </View>
 
       <InkDialog
         visible={selesai}
-        title="Email diperbarui"
-        message="Email akunmu sudah diganti. Gunakan email baru saat masuk berikutnya."
-        confirmLabel="Selesai"
-        cancelLabel="Tutup"
+        title={tr("Email diperbarui", "Email updated")}
+        message={tr(
+          "Email akunmu sudah diganti. Gunakan email baru saat masuk berikutnya.",
+          "Your account email has been changed. Use the new email the next time you sign in.",
+        )}
+        confirmLabel={tr("Selesai", "Done")}
+        cancelLabel={tr("Tutup", "Close")}
         onConfirm={() => {
           setSelesai(false);
           kembali();

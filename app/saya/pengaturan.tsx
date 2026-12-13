@@ -26,21 +26,10 @@ import {
   type HariPengingat,
 } from "../../src/utils/pengingat";
 
-const MODE_TAMPILAN: { label: string; value: ThemeMode }[] = [
-  { label: "Terang", value: "terang" },
-  { label: "Gelap", value: "gelap" },
-  { label: "Sistem", value: "sistem" },
-];
-
-const BAHASA: { label: string; value: Language }[] = [
-  { label: "Indonesia", value: "id" },
-  { label: "English", value: "en" },
-];
-
 export default function PengaturanScreen() {
   const { palette, font, themeMode } = useInk();
   const { setThemeMode } = useTheme();
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, tr } = useLanguage();
   const { user } = useSession();
   const router = useRouter();
   const [pengingatAktif, setPengingatAktif] = useState(true);
@@ -48,6 +37,17 @@ export default function PengaturanScreen() {
   const [cache, setCache] = useState("0.0 KB");
   const [dialogCache, setDialogCache] = useState(false);
   const [menghapus, setMenghapus] = useState(false);
+
+  const modeTampilan: { label: string; value: ThemeMode }[] = [
+    { label: tr("Terang", "Light"), value: "terang" },
+    { label: tr("Gelap", "Dark"), value: "gelap" },
+    { label: tr("Sistem", "System"), value: "sistem" },
+  ];
+
+  const bahasa: { label: string; value: Language }[] = [
+    { label: "Indonesia", value: "id" },
+    { label: "English", value: "en" },
+  ];
 
   const muat = useCallback(async () => {
     const { aktif, daftar } = await muatPengingat();
@@ -87,52 +87,58 @@ export default function PengaturanScreen() {
   const hariAktif = daftarPengingat.filter((item) => item.aktif);
   const jadwal = hariAktif[0];
   const ringkasPengingat = jadwal
-    ? `${hariAktif.length} hari · ${formatJam(jadwal.hour, jadwal.minute)}`
-    : "Belum ada hari aktif";
+    ? tr(
+        `${hariAktif.length} hari · ${formatJam(jadwal.hour, jadwal.minute)}`,
+        `${hariAktif.length} days · ${formatJam(jadwal.hour, jadwal.minute)}`,
+      )
+    : tr("Belum ada hari aktif", "No active days yet");
   const versi = Constants.expoConfig?.version ?? "1.2.0";
 
   return (
     <ScreenShell
-      header={{ title: "Pengaturan", onBack: kembali }}
+      header={{ title: tr("Pengaturan", "Settings"), onBack: kembali }}
       contentStyle={{ paddingBottom: 48 }}
     >
-      <Bagian label="Akun dan keamanan">
+      <Bagian label={tr("Akun dan keamanan", "Account and security")}>
         <Baris
-          label="Ubah email"
-          sub={user?.email || "Email belum dimuat"}
+          label={tr("Ubah email", "Change email")}
+          sub={user?.email || tr("Email belum dimuat", "Email not loaded yet")}
           onPress={() => router.push("/saya/email")}
         />
         <Pemisah />
-        <Baris label="Ubah kata sandi" onPress={() => router.push("/saya/kata-sandi")} />
+        <Baris
+          label={tr("Ubah kata sandi", "Change password")}
+          onPress={() => router.push("/saya/kata-sandi")}
+        />
       </Bagian>
 
-      <Bagian label="Tampilan">
+      <Bagian label={tr("Tampilan", "Appearance")}>
         <View style={{ padding: 16, gap: 8 }}>
           <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 16 }}>
-            Mode tampilan
+            {tr("Mode tampilan", "Display mode")}
           </Text>
           <Segmen
-            opsi={MODE_TAMPILAN}
+            opsi={modeTampilan}
             nilai={themeMode}
             onPilih={(nilai) => setThemeMode(nilai)}
-            label="Mode tampilan"
+            label={tr("Mode tampilan", "Display mode")}
           />
         </View>
         <Pemisah />
         <View style={{ padding: 16, gap: 8 }}>
           <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 16 }}>
-            Bahasa aplikasi
+            {tr("Bahasa aplikasi", "App language")}
           </Text>
           <Segmen
-            opsi={BAHASA}
+            opsi={bahasa}
             nilai={language}
             onPilih={ubahBahasa}
-            label="Bahasa aplikasi"
+            label={tr("Bahasa aplikasi", "App language")}
           />
         </View>
       </Bagian>
 
-      <Bagian label="Pengingat belajar">
+      <Bagian label={tr("Pengingat belajar", "Study reminders")}>
         <View
           style={{
             flexDirection: "row",
@@ -143,40 +149,43 @@ export default function PengaturanScreen() {
         >
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 16 }}>
-              Pengingat harian
+              {tr("Pengingat harian", "Daily reminder")}
             </Text>
             <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 13 }}>
-              Notifikasi agar streak tidak putus
+              {tr("Notifikasi agar streak tidak putus", "Notifications so your streak stays alive")}
             </Text>
           </View>
           <InkTogglePengingat value={pengingatAktif} onChange={ubahPengingat} />
         </View>
         <Pemisah />
         <Baris
-          label="Atur hari dan jam"
+          label={tr("Atur hari dan jam", "Set days and time")}
           sub={ringkasPengingat}
           onPress={() => router.push("/saya/pengingat")}
         />
       </Bagian>
 
-      <Bagian label="Penyimpanan">
+      <Bagian label={tr("Penyimpanan", "Storage")}>
         <Baris
-          label="Hapus cache"
-          sub={`Ukuran sementara ${cache}`}
+          label={tr("Hapus cache", "Clear cache")}
+          sub={tr(`Ukuran sementara ${cache}`, `Temporary size ${cache}`)}
           onPress={() => setDialogCache(true)}
         />
       </Bagian>
 
-      <Bagian label="Bantuan">
-        <Baris label="Tanya jawab" onPress={() => router.push("/saya/bantuan")} />
+      <Bagian label={tr("Bantuan", "Help")}>
+        <Baris
+          label={tr("Tanya jawab", "FAQ")}
+          onPress={() => router.push("/saya/bantuan")}
+        />
         <Pemisah />
         <Baris
-          label="Kebijakan privasi"
+          label={tr("Kebijakan privasi", "Privacy policy")}
           onPress={() => router.push({ pathname: "/saya/hukum", params: { tab: "privasi" } })}
         />
         <Pemisah />
         <Baris
-          label="Syarat dan ketentuan"
+          label={tr("Syarat dan ketentuan", "Terms and conditions")}
           onPress={() => router.push({ pathname: "/saya/hukum", params: { tab: "syarat" } })}
         />
       </Bagian>
@@ -195,9 +204,12 @@ export default function PengaturanScreen() {
 
       <InkDialog
         visible={dialogCache}
-        title="Hapus cache?"
-        message={`Berkas sementara (${cache}) akan dihapus. Sesi masuk dan pengingatmu tetap aman.`}
-        confirmLabel="Hapus"
+        title={tr("Hapus cache?", "Clear cache?")}
+        message={tr(
+          `Berkas sementara (${cache}) akan dihapus. Sesi masuk dan pengingatmu tetap aman.`,
+          `Temporary files (${cache}) will be deleted. Your login session and reminders stay safe.`,
+        )}
+        confirmLabel={tr("Hapus", "Delete")}
         loading={menghapus}
         onConfirm={hapus}
         onCancel={() => setDialogCache(false)}
@@ -330,12 +342,13 @@ function InkTogglePengingat({
   onChange: (nilai: boolean) => void;
 }) {
   const { palette } = useInk();
+  const { tr } = useLanguage();
   return (
     <InkPressable
       onPress={() => onChange(!value)}
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
-      accessibilityLabel="Pengingat harian"
+      accessibilityLabel={tr("Pengingat harian", "Daily reminder")}
       style={{
         width: 52,
         height: 32,

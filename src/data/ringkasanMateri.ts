@@ -1,3 +1,6 @@
+import type { Language } from "../../context/LanguageContext";
+import { getRingkasanMateriEn } from "./ringkasanMateriEn";
+
 export const RINGKASAN_MATERI: Record<string, string> = {
   CHEMICAL_EOR_SURFAKTAN:
     "Surfaktan (surface active agent) adalah senyawa organik amfifilik yang memiliki gugus polar hidrofilik (suka air) dan gugus nonpolar lipofilik (suka minyak). Pada EOR, injeksi surfaktan menurunkan tegangan antar muka (Interfacial Tension/IFT) antara minyak dan air sehingga tekanan kapiler pada penyempitan pori-pori berkurang dan minyak yang terperangkap dapat didesak dan diproduksikan. Surfaktan juga mengubah wettabilitas batuan menjadi lebih water-wet. Pengelompokan surfaktan berdasarkan muatan grup hidrofilik: anionik (muatan negatif, contoh asam karboksilat dan alkylbenzene sulfonate), kationik (muatan positif, contoh quaternary ammonium chloride), zwitterionik (positif dan negatif, contoh sulfobetaine), dan nonionik (tanpa muatan, contoh polyoxyethylenated alcohol). Untuk reservoir batuan pasir yang permukaannya bermuatan negatif digunakan surfaktan anionik agar grup hidrofilik menjauhi permukaan. CMC (critical micelle concentration) adalah konsentrasi saat misel mulai terbentuk; penambahan surfaktan setelah mencapai CMC tidak lagi menurunkan tegangan permukaan secara signifikan. Sistem mikroemulsi dibedakan menjadi tipe Winsor I (mikroemulsi air-eksternal, bawah fase), Winsor II (mikroemulsi minyak-eksternal, atas fase, rawan phase trapping), dan Winsor III (mikroemulsi fase menengah dengan IFT sangat rendah). Capillary number (Nc) didefinisikan sebagai perbandingan gaya viskos terhadap gaya kapiler; menurunkan IFT hingga sangat kecil akan meningkatkan capillary number sehingga sisa minyak dapat bergerak. Screening criteria surfactant flooding: minyak ringan sampai intermediate (API > 20), viskositas minyak < 35 cP, saturasi minyak > 35% PV, formasi lebih diutamakan batuan pasir, permeabilitas rata-rata > 10 mD, kedalaman < 9000 ft, dan suhu < 93,33 C. Surfaktan yang baik harus memenuhi kriteria low retention, cocok dengan elektrolit, stabil secara termal, larut dalam air, dan murah.",
@@ -86,6 +89,13 @@ export const RINGKASAN_SERI_PETROFISIKA: Record<string, string> = {
   ].join(" "),
 };
 
-export function getRingkasanMateri(sumberData: string): string {
+export function getRingkasanMateri(
+  sumberData: string,
+  language: Language = "id",
+): string {
+  if (language === "en") {
+    const inggris = getRingkasanMateriEn(sumberData);
+    if (inggris) return inggris;
+  }
   return RINGKASAN_MATERI[sumberData] || RINGKASAN_SERI_PETROFISIKA[sumberData] || "";
 }

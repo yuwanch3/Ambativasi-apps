@@ -16,6 +16,7 @@ import {
   SegmentedBar,
 } from "../../components/ink";
 import { SurahSheet } from "../../components/tilawah/SurahSheet";
+import { useLanguage } from "../../context/LanguageContext";
 import { JUZ_AMMA_PART_1, type SurahOption } from "../../src/data/tilawah/juzAmmaPart1";
 import { JUZ_AMMA_PART_2 } from "../../src/data/tilawah/juzAmmaPart2";
 import { catatTilawah } from "../../src/services/progressApi";
@@ -35,6 +36,7 @@ type Dialog = { title: string; message: string; selesai?: boolean };
 
 export default function TilawahScreen() {
   const { palette, font, radius } = useInk();
+  const { tr } = useLanguage();
   const router = useRouter();
 
   const [surahIndex, setSurahIndex] = useState(0);
@@ -150,22 +152,30 @@ export default function TilawahScreen() {
       }
 
       if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) {
-        throw new Error("Layanan pengenalan suara tidak tersedia di perangkat ini.");
+        throw new Error(
+          tr(
+            "Layanan pengenalan suara tidak tersedia di perangkat ini.",
+            "Speech recognition is not available on this device.",
+          ),
+        );
       }
 
       const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
       if (!permission.granted) {
         autoReadingSessionRef.current = false;
         setIsPreparing(false);
-        setStatusMessage("Izin mikrofon ditolak.");
+        setStatusMessage(tr("Izin mikrofon ditolak.", "Microphone permission denied."));
         setDialog({
-          title: "Izin mikrofon",
-          message: "Aplikasi butuh izin mikrofon untuk mendengarkan bacaanmu. Aktifkan izin di pengaturan perangkat.",
+          title: tr("Izin mikrofon", "Microphone permission"),
+          message: tr(
+            "Aplikasi butuh izin mikrofon untuk mendengarkan bacaanmu. Aktifkan izin di pengaturan perangkat.",
+            "The app needs microphone permission to listen to your recitation. Enable the permission in your device settings.",
+          ),
         });
         return;
       }
 
-      setStatusMessage(`Mendengarkan ayat ${targetVerse.ayah}...`);
+      setStatusMessage(tr(`Mendengarkan ayat ${targetVerse.ayah}...`, `Listening to ayah ${targetVerse.ayah}...`));
 
       ExpoSpeechRecognitionModule.start({
         lang: "ar-SA",
@@ -181,9 +191,11 @@ export default function TilawahScreen() {
       setIsPreparing(false);
       setIsRecognizing(false);
       const message =
-        error instanceof Error ? error.message : "Pengenalan suara gagal dimulai.";
+        error instanceof Error
+          ? error.message
+          : tr("Pengenalan suara gagal dimulai.", "Speech recognition failed to start.");
       setStatusMessage(message);
-      setDialog({ title: "Mikrofon gagal", message });
+      setDialog({ title: tr("Mikrofon gagal", "Microphone error"), message });
     }
   };
 
@@ -203,7 +215,7 @@ export default function TilawahScreen() {
 
     setWordStatuses(kataBenar);
     addAyahWords(`${activeSurah.number}-${activeVerse.ayah}`, kataBenar);
-    setStatusMessage(`Ayat ${activeVerse.ayah} benar.`);
+    setStatusMessage(tr(`Ayat ${activeVerse.ayah} benar.`, `Ayah ${activeVerse.ayah} is correct.`));
     setIsVerseTransitioning(true);
 
     // Hentikan mikrofon agar suara notifikasi tidak ikut dikenali.
@@ -221,11 +233,16 @@ export default function TilawahScreen() {
         setIsPreparing(false);
         setIsVerseTransitioning(false);
         setSemuaSelesai(true);
-        setStatusMessage("Semua surah sudah selesai dibaca.");
+        setStatusMessage(
+          tr("Semua surah sudah selesai dibaca.", "All surahs have been completed."),
+        );
         void submitSession();
         setDialog({
-          title: "Juz Amma selesai",
-          message: "MasyaAllah, semua surah sudah kamu baca. Terus jaga tilawahmu, ya.",
+          title: tr("Juz Amma selesai", "Juz Amma complete"),
+          message: tr(
+            "MasyaAllah, semua surah sudah kamu baca. Terus jaga tilawahmu, ya.",
+            "MasyaAllah, you have read every surah. Keep up your recitation.",
+          ),
           selesai: true,
         });
       }, 900);
@@ -252,7 +269,9 @@ export default function TilawahScreen() {
       setAyahIndex(nextAyahIndex);
       setSavedAyah((current) => ({ ...current, [nextSurah.number]: nextAyahIndex }));
       resetCurrentAyah(nextVerse.text);
-      setStatusMessage(`${nextSurah.name}, ayat ${nextVerse.ayah}.`);
+      setStatusMessage(
+        tr(`${nextSurah.name}, ayat ${nextVerse.ayah}.`, `${nextSurah.name}, ayah ${nextVerse.ayah}.`),
+      );
       isAutoAdvancingRef.current = false;
 
       if (autoReadingSessionRef.current) {
@@ -269,7 +288,7 @@ export default function TilawahScreen() {
     setIsPreparing(false);
     setIsRecognizing(true);
     stopRequestedRef.current = false;
-    setStatusMessage(`Mendengarkan ayat ${activeVerse.ayah}...`);
+    setStatusMessage(tr(`Mendengarkan ayat ${activeVerse.ayah}...`, `Listening to ayah ${activeVerse.ayah}...`));
   });
 
   useSpeechRecognitionEvent("result", (event: any) => {
@@ -295,21 +314,33 @@ export default function TilawahScreen() {
     }
 
     if (progress.hasWrong) {
-      setStatusMessage(`Ada kata yang belum pas di ayat ${activeVerse.ayah}.`);
+      setStatusMessage(
+        tr(
+          `Ada kata yang belum pas di ayat ${activeVerse.ayah}.`,
+          `There is a word that does not match in ayah ${activeVerse.ayah}.`,
+        ),
+      );
       return;
     }
 
     if (progress.matchedWords > 0) {
-      setStatusMessage(`Lanjutkan membaca ayat ${activeVerse.ayah}...`);
+      setStatusMessage(
+        tr(
+          `Lanjutkan membaca ayat ${activeVerse.ayah}...`,
+          `Keep reciting ayah ${activeVerse.ayah}...`,
+        ),
+      );
       return;
     }
 
-    setStatusMessage("Mendengarkan...");
+    setStatusMessage(tr("Mendengarkan...", "Listening..."));
   });
 
   useSpeechRecognitionEvent("nomatch", () => {
     if (stopRequestedRef.current || ayahAcceptedRef.current) return;
-    setStatusMessage("Belum terdengar. Coba baca lebih jelas.");
+    setStatusMessage(
+      tr("Belum terdengar. Coba baca lebih jelas.", "Not heard yet. Try reciting more clearly."),
+    );
   });
 
   useSpeechRecognitionEvent("error", (event: any) => {
@@ -320,7 +351,9 @@ export default function TilawahScreen() {
     isAutoAdvancingRef.current = false;
     setIsPreparing(false);
     setIsRecognizing(false);
-    setStatusMessage(`Pengenalan suara gagal: ${event.message}`);
+    setStatusMessage(
+      tr(`Pengenalan suara gagal: ${event.message}`, `Speech recognition failed: ${event.message}`),
+    );
   });
 
   useSpeechRecognitionEvent("end", () => {
@@ -355,11 +388,16 @@ export default function TilawahScreen() {
     void submitSession();
 
     if (!checkedProgress) {
-      setStatusMessage(`Ayat ${activeVerse.ayah} belum terbaca.`);
+      setStatusMessage(
+        tr(`Ayat ${activeVerse.ayah} belum terbaca.`, `Ayah ${activeVerse.ayah} has not been read yet.`),
+      );
       playErrorSound();
       setDialog({
-        title: "Belum terbaca",
-        message: `Ayat ${activeVerse.ayah} belum terbaca. Coba rekam lagi dan baca dengan jelas.`,
+        title: tr("Belum terbaca", "Not read yet"),
+        message: tr(
+          `Ayat ${activeVerse.ayah} belum terbaca. Coba rekam lagi dan baca dengan jelas.`,
+          `Ayah ${activeVerse.ayah} has not been read yet. Record again and recite clearly.`,
+        ),
       });
       return;
     }
@@ -373,26 +411,41 @@ export default function TilawahScreen() {
       setWordStatuses(
         mergeArabicPrefixWords(activeVerse.text, false).map(() => "correct"),
       );
-      setStatusMessage(`Ayat ${activeVerse.ayah} sudah benar.`);
+      setStatusMessage(
+        tr(`Ayat ${activeVerse.ayah} sudah benar.`, `Ayah ${activeVerse.ayah} is correct.`),
+      );
       playSuccessSound();
       return;
     }
 
     if (checkedProgress.hasWrong) {
-      setStatusMessage(`Ada kata yang belum pas di ayat ${activeVerse.ayah}.`);
+      setStatusMessage(
+        tr(
+          `Ada kata yang belum pas di ayat ${activeVerse.ayah}.`,
+          `There is a word that does not match in ayah ${activeVerse.ayah}.`,
+        ),
+      );
       playErrorSound();
       setDialog({
-        title: "Perlu diulang",
-        message: "Ada kata yang belum pas. Ulangi pelan-pelan, lalu tekan mikrofon lagi.",
+        title: tr("Perlu diulang", "Try again"),
+        message: tr(
+          "Ada kata yang belum pas. Ulangi pelan-pelan, lalu tekan mikrofon lagi.",
+          "A word does not match yet. Repeat it slowly, then tap the microphone again.",
+        ),
       });
       return;
     }
 
-    setStatusMessage(`Ayat ${activeVerse.ayah} belum selesai.`);
+    setStatusMessage(
+      tr(`Ayat ${activeVerse.ayah} belum selesai.`, `Ayah ${activeVerse.ayah} is not finished.`),
+    );
     playErrorSound();
     setDialog({
-      title: "Belum selesai",
-      message: `Ayat ${activeVerse.ayah} belum selesai dibaca. Coba lanjutkan sampai akhir ayat.`,
+      title: tr("Belum selesai", "Not finished"),
+      message: tr(
+        `Ayat ${activeVerse.ayah} belum selesai dibaca. Coba lanjutkan sampai akhir ayat.`,
+        `Ayah ${activeVerse.ayah} has not been fully read. Continue until the end of the ayah.`,
+      ),
     });
   };
 
@@ -426,8 +479,11 @@ export default function TilawahScreen() {
     setSheetVisible(false);
     setStatusMessage(
       savedIndex > 0
-        ? `${selected.name}, lanjut ayat ${verse.ayah}.`
-        : `${selected.name}, ayat ${verse.ayah}.`,
+        ? tr(
+            `${selected.name}, lanjut ayat ${verse.ayah}.`,
+            `${selected.name}, resuming at ayah ${verse.ayah}.`,
+          )
+        : tr(`${selected.name}, ayat ${verse.ayah}.`, `${selected.name}, ayah ${verse.ayah}.`),
     );
   };
 
@@ -441,7 +497,9 @@ export default function TilawahScreen() {
       setAyahIndex(nextIndex);
       setSavedAyah((current) => ({ ...current, [activeSurah.number]: nextIndex }));
       resetCurrentAyah(verse.text);
-      setStatusMessage(`${activeSurah.name}, ayat ${verse.ayah}.`);
+      setStatusMessage(
+        tr(`${activeSurah.name}, ayat ${verse.ayah}.`, `${activeSurah.name}, ayah ${verse.ayah}.`),
+      );
       return;
     }
 
@@ -450,13 +508,21 @@ export default function TilawahScreen() {
       setSurahIndex(surahIndex + 1);
       setAyahIndex(0);
       resetCurrentAyah(nextSurah.verses[0].text);
-      setStatusMessage(`${nextSurah.name}, ayat ${nextSurah.verses[0].ayah}.`);
+      setStatusMessage(
+        tr(
+          `${nextSurah.name}, ayat ${nextSurah.verses[0].ayah}.`,
+          `${nextSurah.name}, ayah ${nextSurah.verses[0].ayah}.`,
+        ),
+      );
       return;
     }
 
     setDialog({
-      title: "Surah terakhir",
-      message: "Ini ayat terakhir Juz Amma. Pilih surah lain untuk mengulang.",
+      title: tr("Surah terakhir", "Last surah"),
+      message: tr(
+        "Ini ayat terakhir Juz Amma. Pilih surah lain untuk mengulang.",
+        "This is the last ayah of Juz Amma. Pick another surah to repeat.",
+      ),
     });
   };
 
@@ -466,22 +532,33 @@ export default function TilawahScreen() {
   const kataAktif = mergeArabicPrefixWords(activeVerse.text, false);
   const wrongIndex = wordStatuses.findIndex((status) => status === "wrong");
 
-  let hint = statusMessage || "Tekan mikrofon lalu baca ayat ini dengan jelas.";
+  let hint =
+    statusMessage ||
+    tr(
+      "Tekan mikrofon lalu baca ayat ini dengan jelas.",
+      "Tap the microphone, then recite this ayah clearly.",
+    );
   if (wrongIndex >= 0) {
-    hint = `Kata ke-${wrongIndex + 1} belum pas. Ulangi pelan-pelan.`;
+    hint = tr(
+      `Kata ke-${wrongIndex + 1} belum pas. Ulangi pelan-pelan.`,
+      `Word ${wrongIndex + 1} does not match yet. Repeat it slowly.`,
+    );
   } else if (semuaSelesai) {
-    hint = "Semua surah sudah selesai dibaca. Pilih surah untuk mengulang.";
+    hint = tr(
+      "Semua surah sudah selesai dibaca. Pilih surah untuk mengulang.",
+      "All surahs have been completed. Pick a surah to repeat.",
+    );
   }
 
   const labelMikrofon = isVerseTransitioning
-    ? "Ayat benar"
+    ? tr("Ayat benar", "Ayah correct")
     : isPreparing
-      ? "Menyiapkan mikrofon..."
+      ? tr("Menyiapkan mikrofon...", "Preparing microphone...")
       : isRecognizing
-        ? "Mendengarkan..."
+        ? tr("Mendengarkan...", "Listening...")
         : semuaSelesai
-          ? "Selesai"
-          : "Ketuk untuk membaca";
+          ? tr("Selesai", "Done")
+          : tr("Ketuk untuk membaca", "Tap to recite");
 
   return (
     <ScreenShell
@@ -499,7 +576,7 @@ export default function TilawahScreen() {
           <InkShadow offset={2} radius={radius.pill}>
             <InkPressable
               onPress={kembali}
-              accessibilityLabel="Tutup Tilawah"
+              accessibilityLabel={tr("Tutup Tilawah", "Close Tilawah")}
               pressedStyle={{ transform: [{ translateX: 2 }, { translateY: 2 }] }}
               style={{
                 width: 44,
@@ -536,7 +613,10 @@ export default function TilawahScreen() {
                 marginTop: 1,
               }}
             >
-              Juz Amma · ayat {activeVerse.ayah} dari {activeSurah.verses.length}
+              {tr(
+                `Juz Amma · ayat ${activeVerse.ayah} dari ${activeSurah.verses.length}`,
+                `Juz Amma · ayah ${activeVerse.ayah} of ${activeSurah.verses.length}`,
+              )}
             </Text>
           </View>
 
@@ -547,7 +627,7 @@ export default function TilawahScreen() {
                 setSheetVisible(true);
               }}
               disabled={isRecognizing || isPreparing || isVerseTransitioning}
-              accessibilityLabel="Pilih surah"
+              accessibilityLabel={tr("Pilih surah", "Choose surah")}
               pressedStyle={{ transform: [{ translateX: 2 }, { translateY: 2 }] }}
               style={{
                 minHeight: 48,
@@ -562,7 +642,7 @@ export default function TilawahScreen() {
               }}
             >
               <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 16 }}>
-                Surah
+                {tr("Surah", "Surah")}
               </Text>
               <Icon name="chevron-down" size={18} />
             </InkPressable>
@@ -664,9 +744,9 @@ export default function TilawahScreen() {
             marginTop: 18,
           }}
         >
-          <Legenda warna={palette.blue} label="Benar" />
-          <Legenda warna={palette.vermilion} label="Perlu diulang" />
-          <Legenda label="Belum dibaca" />
+          <Legenda warna={palette.blue} label={tr("Benar", "Correct")} />
+          <Legenda warna={palette.vermilion} label={tr("Perlu diulang", "Try again")} />
+          <Legenda label={tr("Belum dibaca", "Not read yet")} />
         </View>
 
         {nextVerse ? (
@@ -705,8 +785,8 @@ export default function TilawahScreen() {
               disabled={semuaSelesai}
               accessibilityLabel={
                 isRecognizing
-                  ? "Berhenti mendengarkan"
-                  : "Mulai membaca dengan mikrofon"
+                  ? tr("Berhenti mendengarkan", "Stop listening")
+                  : tr("Mulai membaca dengan mikrofon", "Start reciting with the microphone")
               }
               pressedStyle={{ transform: [{ translateX: 4 }, { translateY: 4 }] }}
               style={{
@@ -743,7 +823,7 @@ export default function TilawahScreen() {
         <InkPressable
           onPress={lewatiAyah}
           disabled={isRecognizing || isPreparing || isVerseTransitioning}
-          accessibilityLabel="Lewati ayat"
+          accessibilityLabel={tr("Lewati ayat", "Skip ayah")}
           style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12 }}
         >
           <Text
@@ -754,7 +834,7 @@ export default function TilawahScreen() {
               textDecorationLine: "underline",
             }}
           >
-            Lewati ayat
+            {tr("Lewati ayat", "Skip ayah")}
           </Text>
         </InkPressable>
       </View>
@@ -773,8 +853,8 @@ export default function TilawahScreen() {
         visible={dialog !== null}
         title={dialog?.title ?? ""}
         message={dialog?.message ?? ""}
-        confirmLabel={dialog?.selesai ? "Selesai" : "Mengerti"}
-        cancelLabel="Tutup"
+        confirmLabel={dialog?.selesai ? tr("Selesai", "Done") : tr("Mengerti", "Got it")}
+        cancelLabel={tr("Tutup", "Close")}
         onConfirm={() => {
           const selesai = dialog?.selesai;
           setDialog(null);

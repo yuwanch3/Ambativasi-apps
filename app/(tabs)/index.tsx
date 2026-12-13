@@ -7,55 +7,75 @@ import {
   InkButton,
   InkCard,
   InkPressable,
-  Mascot,
   ProgressBar,
   RingProgress,
   ScreenShell,
   SectionLabel,
   Stamp,
   StreakPill,
+  UserAvatar,
   WeekStrip,
 } from "../../components/ink";
+import { useLanguage } from "../../context/LanguageContext";
 import { useProgres, useSession } from "../../src/hooks/useSession";
 import { getAktivitas, type AktivitasResponse } from "../../src/services/progressApi";
 import { useInk } from "../../src/theme";
-import { langkahBerikutnya, ringkasMapel, seriPendek, TARGET_AKTIVITAS } from "../../src/utils/learning";
+import { langkahBerikutnya, ringkasMapel, TARGET_AKTIVITAS } from "../../src/utils/learning";
+import { fotoProfil } from "../../src/utils/foto";
+import {
+  dariKata,
+  hariSingkat,
+  labelSeri,
+  namaMapel,
+  seriPendek,
+} from "../../src/utils/teks";
+import type { Language } from "../../context/LanguageContext";
 
-const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-
-function hariDariTanggal(tanggal: string): string {
+function hariDariTanggal(tanggal: string, language: Language): string {
   const date = new Date(`${tanggal}T00:00:00`);
-  return HARI[date.getDay()] ?? "";
+  return hariSingkat(date.getDay(), language);
 }
 
 function KalimatStreak({ sisa }: { sisa: number }) {
   const { palette, font } = useInk();
+  const { tr } = useLanguage();
   const dasar = { color: palette.ink, fontFamily: font.display, fontSize: 22, lineHeight: 28 };
   const stabilo = { backgroundColor: palette.mark, fontFamily: font.display };
 
   if (sisa <= 0) {
     return (
       <Text style={dasar}>
-        <Text style={stabilo}>Streak aman</Text> untuk hari ini.
+        <Text style={stabilo}>{tr("Streak aman", "Streak safe")}</Text>
+        {tr(" untuk hari ini.", " for today.")}
       </Text>
     );
   }
   if (sisa === 1) {
     return (
       <Text style={dasar}>
-        Satu lagi, dan <Text style={stabilo}>streak aman</Text>.
+        <Text style={stabilo}>{tr("Satu lagi", "One more")}</Text>
+        {tr(", dan streak aman.", ", and your streak is safe.")}
       </Text>
     );
   }
   return (
     <Text style={dasar}>
-      {sisa} aktivitas lagi, dan <Text style={stabilo}>streak aman</Text>.
+      {tr(`${sisa} aktivitas lagi`, `${sisa} more activities`)}
+      {", "}
+      <Text style={stabilo}>{tr("streak aman", "streak safe")}</Text>
+      {"."}
     </Text>
   );
 }
 
-function sapaan(): string {
+function sapaan(language: Language): string {
   const jam = new Date().getHours();
+  if (language === "en") {
+    if (jam < 11) return "Good morning";
+    if (jam < 15) return "Good afternoon";
+    if (jam < 19) return "Good evening";
+    return "Good night";
+  }
   if (jam < 11) return "Selamat pagi";
   if (jam < 15) return "Selamat siang";
   if (jam < 19) return "Selamat sore";
@@ -64,6 +84,7 @@ function sapaan(): string {
 
 export default function BerandaScreen() {
   const { palette, font } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
   const { user } = useSession();
   const { data: progres } = useProgres();
@@ -92,19 +113,21 @@ export default function BerandaScreen() {
   const hari = aktivitas?.aktivitas ?? [];
   const days = hari.map((item) => ({ date: item.tanggal, active: item.jumlah >= target }));
 
+  const judulLangkah = seriPendek(langkah.mapel, langkah.seri, language);
+
   return (
     <ScreenShell tabbed>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingTop: 8, paddingBottom: 16 }}>
-        <Mascot size={48} />
+        <UserAvatar photo={fotoProfil(user?.profile_image)} size={48} />
         <View style={{ flex: 1 }}>
           <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 16 }}>
-            {sapaan()}
+            {sapaan(language)}
           </Text>
           <Text
             numberOfLines={1}
             style={{ color: palette.ink, fontFamily: font.display, fontSize: 24, lineHeight: 30 }}
           >
-            Halo, {user?.username || "kawan"}
+            {tr(`Halo, ${user?.username || "kawan"}`, `Hi, ${user?.username || "friend"}`)}
           </Text>
         </View>
         <StreakPill streak={progres?.streak ?? 0} />
@@ -113,22 +136,24 @@ export default function BerandaScreen() {
       <InkCard shadow radius={20} contentStyle={{ padding: 16, gap: 14 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
           <RingProgress size={88} strokeWidth={10} value={jumlahHariIni} max={target}>
-            <View style={{ alignItems: "center" }}>
+            <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
               <Text style={{ color: palette.ink, fontFamily: font.display, fontSize: 22 }}>
                 {jumlahHariIni}/{target}
               </Text>
-              <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 11 }}>aktivitas</Text>
+              <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 11 }}>
+                {tr("aktivitas", "activity")}
+              </Text>
             </View>
           </RingProgress>
           <View style={{ flex: 1, gap: 6 }}>
             <Text style={{ color: palette.mute, fontFamily: font.bodyBold, fontSize: 12, letterSpacing: 1.1 }}>
-              TARGET HARIAN
+              {tr("TARGET HARIAN", "DAILY TARGET")}
             </Text>
             <KalimatStreak sisa={sisa} />
           </View>
         </View>
         <InkButton
-          label={`Lanjut: ${seriPendek(langkah.mapel, langkah.seri)}`}
+          label={tr(`Lanjut: ${judulLangkah}`, `Continue: ${judulLangkah}`)}
           iconRight="arrow-right"
           height={48}
           onPress={() => router.push(langkah.route)}
@@ -137,12 +162,15 @@ export default function BerandaScreen() {
 
       <View style={{ marginTop: 20 }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <SectionLabel>Minggu ini</SectionLabel>
+          <SectionLabel>{tr("Minggu ini", "This week")}</SectionLabel>
           <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 12, marginBottom: 8 }}>
-            {progres?.streak ?? 0} hari beruntun
+            {tr(
+              `${progres?.streak ?? 0} hari beruntun`,
+              `${progres?.streak ?? 0}-day streak`,
+            )}
           </Text>
         </View>
-        <WeekStrip labels={days.map((day) => hariDariTanggal(day.date))} days={days} />
+        <WeekStrip labels={days.map((day) => hariDariTanggal(day.date, language))} days={days} />
       </View>
 
       <View style={{ marginTop: 24 }}>
@@ -154,42 +182,49 @@ export default function BerandaScreen() {
             marginBottom: 10,
           }}
         >
-          <Text style={{ color: palette.ink, fontFamily: font.display, fontSize: 22 }}>Pelajaranmu</Text>
+          <Text style={{ color: palette.ink, fontFamily: font.display, fontSize: 22 }}>
+            {tr("Pelajaranmu", "Your lessons")}
+          </Text>
           <InkPressable
             onPress={() => router.navigate("/belajar")}
-            accessibilityLabel="Semua pelajaran"
+            accessibilityLabel={tr("Semua pelajaran", "All lessons")}
             style={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 44 }}
           >
-            <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 14 }}>Semua</Text>
+            <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 14 }}>
+              {tr("Semua", "All")}
+            </Text>
             <Icon name="chevron-right" size={16} />
           </InkPressable>
         </View>
 
         <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 }}>
-          {mapel.map((item) => (
-            <InkCard
-              key={item.mapel.id}
-              onPress={() => router.push(`/belajar/${item.mapel.id}`)}
-              accessibilityLabel={`Buka ${item.mapel.namaId}`}
-              radius={16}
-              style={{ width: "48%" }}
-              contentStyle={{ padding: 14, gap: 10 }}
-            >
-              <Stamp kind={item.mapel.stamp} size={44} />
-              <View>
-                <Text
-                  numberOfLines={1}
-                  style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 15 }}
-                >
-                  {item.mapel.namaId}
-                </Text>
-                <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 12, marginTop: 2 }}>
-                  Seri {item.seriAktif.nomor} dari {item.mapel.seri.length}
-                </Text>
-              </View>
-              <ProgressBar value={item.persen} />
-            </InkCard>
-          ))}
+          {mapel.map((item) => {
+            const nama = namaMapel(item.mapel, language);
+            return (
+              <InkCard
+                key={item.mapel.id}
+                onPress={() => router.push(`/belajar/${item.mapel.id}`)}
+                accessibilityLabel={tr(`Buka ${nama}`, `Open ${nama}`)}
+                radius={16}
+                style={{ width: "48%" }}
+                contentStyle={{ padding: 14, gap: 10 }}
+              >
+                <Stamp kind={item.mapel.stamp} size={44} />
+                <View>
+                  <Text
+                    numberOfLines={1}
+                    style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 15 }}
+                  >
+                    {nama}
+                  </Text>
+                  <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 12, marginTop: 2 }}>
+                    {`${labelSeri(item.seriAktif.nomor, language)} ${dariKata(language)} ${item.mapel.seri.length}`}
+                  </Text>
+                </View>
+                <ProgressBar value={item.persen} />
+              </InkCard>
+            );
+          })}
         </View>
       </View>
     </ScreenShell>

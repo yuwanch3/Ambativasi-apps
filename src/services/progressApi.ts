@@ -149,8 +149,8 @@ export function tandaiBaca(mapel: string, seri: string) {
   }>("/tandai-baca.php", { mapel, seri });
 }
 
-export function getStatistik(mapel: string): Promise<StatistikResponse> {
-  return apiGet<StatistikResponse>("/statistik.php", { mapel });
+export function getStatistik(mapel: string, lang: "id" | "en" = "id"): Promise<StatistikResponse> {
+  return apiGet<StatistikResponse>("/statistik.php", { mapel, lang });
 }
 
 export function getAktivitas(hari = 7): Promise<AktivitasResponse> {

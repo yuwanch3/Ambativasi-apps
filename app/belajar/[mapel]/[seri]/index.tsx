@@ -16,20 +16,16 @@ import {
   ScreenShell,
   SectionLabel,
 } from "../../../../components/ink";
+import { useLanguage } from "../../../../context/LanguageContext";
 import { getMapel, getSeri } from "../../../../src/data/katalog";
 import { getRingkasanMateri } from "../../../../src/data/ringkasanMateri";
 import { useProgres } from "../../../../src/hooks/useSession";
 import { tandaiBaca } from "../../../../src/services/progressApi";
 import { useInk } from "../../../../src/theme";
 import { seriProgres } from "../../../../src/utils/learning";
+import { judulBagian, judulSeri, labelSeri, namaMapel } from "../../../../src/utils/teks";
 
 type Tab = "ringkasan" | "pdf" | "video";
-
-const TAB_LABEL: Record<Tab, string> = {
-  ringkasan: "Ringkasan",
-  pdf: "PDF",
-  video: "Video",
-};
 
 function pecahParagraf(teks: string, perParagraf = 3): string[] {
   if (!teks) return [];
@@ -43,6 +39,7 @@ function pecahParagraf(teks: string, perParagraf = 3): string[] {
 
 export default function BacaScreen() {
   const { palette, font, radius } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
   const params = useLocalSearchParams<{ mapel?: string; seri?: string; bagian?: string }>();
   const mapel = getMapel(typeof params.mapel === "string" ? params.mapel : undefined);
@@ -54,16 +51,27 @@ export default function BacaScreen() {
   const [tab, setTab] = useState<Tab>("ringkasan");
   const [menyimpan, setMenyimpan] = useState(false);
 
+  const tabLabel: Record<Tab, string> = {
+    ringkasan: tr("Ringkasan", "Summary"),
+    pdf: "PDF",
+    video: tr("Video", "Video"),
+  };
+
   const ringkasan = useMemo(
-    () => pecahParagraf(seri ? getRingkasanMateri(seri.sumberData) : ""),
-    [seri],
+    () => pecahParagraf(seri ? getRingkasanMateri(seri.sumberData, language) : ""),
+    [seri, language],
   );
 
   if (!mapel || !seri) {
     return (
-      <ScreenShell header={{ title: "Materi tidak ditemukan", onBack: () => router.back() }}>
+      <ScreenShell
+        header={{ title: tr("Materi tidak ditemukan", "Material not found"), onBack: () => router.back() }}
+      >
         <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 15 }}>
-          Kembali dan pilih seri dari jalur pelajaran.
+          {tr(
+            "Kembali dan pilih seri dari jalur pelajaran.",
+            "Go back and pick a series from your learning path.",
+          )}
         </Text>
       </ScreenShell>
     );
@@ -79,14 +87,17 @@ export default function BacaScreen() {
   const tandai = async () => {
     setMenyimpan(true);
     try {
-      const hasil = await tandaiBaca(mapel.id, seri.id);
-      Toast.show({ type: "success", text1: hasil.message || "Baca ditandai selesai." });
+      await tandaiBaca(mapel.id, seri.id);
+      Toast.show({ type: "success", text1: tr("Baca ditandai selesai.", "Reading marked as done.") });
       refresh();
     } catch (error) {
       Toast.show({
         type: "error",
-        text1: "Gagal menandai",
-        text2: error instanceof Error ? error.message : "Coba lagi sebentar.",
+        text1: tr("Gagal menandai", "Could not mark as done"),
+        text2:
+          error instanceof Error
+            ? error.message
+            : tr("Coba lagi sebentar.", "Please try again in a moment."),
       });
     } finally {
       setMenyimpan(false);
@@ -99,13 +110,13 @@ export default function BacaScreen() {
         <BackButton onPress={kembali} />
         <View style={{ flex: 1 }}>
           <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 12 }}>
-            {mapel.namaId} · Seri {seri.nomor}
+            {namaMapel(mapel, language)} · {labelSeri(seri.nomor, language)}
           </Text>
           <Text
             numberOfLines={1}
             style={{ color: palette.ink, fontFamily: font.display, fontSize: 20, lineHeight: 26 }}
           >
-            {seri.judulId}
+            {judulSeri(seri, language)}
           </Text>
         </View>
         {progresSeri.baca ? <Icon name="check-circle" size={22} color={palette.blue} /> : null}
@@ -122,7 +133,7 @@ export default function BacaScreen() {
           padding: 6,
         }}
       >
-        {(Object.keys(TAB_LABEL) as Tab[]).map((item) => {
+        {(Object.keys(tabLabel) as Tab[]).map((item) => {
           const aktif = tab === item;
           return (
             <InkShadow
@@ -135,7 +146,7 @@ export default function BacaScreen() {
               <InkPressable
                 onPress={() => setTab(item)}
                 accessibilityState={{ selected: aktif }}
-                accessibilityLabel={TAB_LABEL[item]}
+                accessibilityLabel={tabLabel[item]}
                 style={{
                   minHeight: 44,
                   borderRadius: radius.md,
@@ -151,7 +162,7 @@ export default function BacaScreen() {
                     fontSize: 14,
                   }}
                 >
-                  {TAB_LABEL[item]}
+                  {tabLabel[item]}
                 </Text>
               </InkPressable>
             </InkShadow>
@@ -177,7 +188,7 @@ export default function BacaScreen() {
           <Text
             style={{ flex: 1, color: palette.ink, fontFamily: font.bodyBold, fontSize: 13 }}
           >
-            Membuka bagian: {pertama.judulId}
+            {tr("Membuka bagian", "Opening section")}: {judulBagian(pertama, language)}
           </Text>
         </View>
       ) : null}
@@ -186,7 +197,7 @@ export default function BacaScreen() {
         {tab === "ringkasan" ? (
           <InkCard contentStyle={{ padding: 16, gap: 12 }}>
             <Text style={{ color: palette.ink, fontFamily: font.display, fontSize: 18 }}>
-              Ringkasan materi
+              {tr("Ringkasan materi", "Material summary")}
             </Text>
             {ringkasan.length ? (
               ringkasan.map((paragraf, index) => (
@@ -204,18 +215,20 @@ export default function BacaScreen() {
               ))
             ) : (
               <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 15, lineHeight: 22 }}>
-                Ringkasan teks untuk seri ini belum tersedia. Buka tab PDF atau Video untuk mempelajari
-                materinya.
+                {tr(
+                  "Ringkasan teks untuk seri ini belum tersedia. Buka tab PDF atau Video untuk mempelajari materinya.",
+                  "A text summary for this series is not available yet. Open the PDF or Video tab to study the material.",
+                )}
               </Text>
             )}
             {seri.bagian.length ? (
               <View style={{ marginTop: 4 }}>
-                <SectionLabel>Istilah kunci</SectionLabel>
+                <SectionLabel>{tr("Istilah kunci", "Key terms")}</SectionLabel>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                   {seri.bagian.map((bagian) => (
                     <Chip
                       key={bagian.id}
-                      label={bagian.judulId}
+                      label={judulBagian(bagian, language)}
                       selected={bagian.id === pertama?.id}
                     />
                   ))}
@@ -262,14 +275,18 @@ export default function BacaScreen() {
 
       <View style={{ gap: 10, marginTop: 20 }}>
         <InkButton
-          label={progresSeri.baca ? "Baca sudah selesai" : "Tandai selesai"}
+          label={
+            progresSeri.baca
+              ? tr("Baca sudah selesai", "Reading completed")
+              : tr("Tandai selesai", "Mark as done")
+          }
           icon={progresSeri.baca ? "check" : "check-circle"}
           variant={progresSeri.baca ? "secondary" : "primary"}
           loading={menyimpan}
           onPress={tandai}
         />
         <InkButton
-          label="Tanya Amba tentang bagian ini"
+          label={tr("Tanya Amba tentang bagian ini", "Ask Amba about this section")}
           variant="ghost"
           icon="message-square"
           onPress={() =>
@@ -279,7 +296,7 @@ export default function BacaScreen() {
                 mapel: mapel.id,
                 seri: seri.id,
                 bagian: pertama?.id ?? "",
-                topic: seri.judulId,
+                topic: judulSeri(seri, language),
                 fokus_id: pertama
                   ? `${mapel.id}.${seri.id}.${pertama.id}`
                   : `${mapel.id}.${seri.id}`,

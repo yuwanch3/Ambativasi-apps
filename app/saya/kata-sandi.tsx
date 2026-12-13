@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Text, View } from "react-native";
 
 import { Icon, InkButton, InkDialog, InkInput, ScreenShell } from "../../components/ink";
+import { useLanguage } from "../../context/LanguageContext";
 import { useSession } from "../../src/hooks/useSession";
 import { ubahKataSandi } from "../../src/services/akunApi";
 import { useInk } from "../../src/theme";
@@ -11,6 +12,7 @@ const MIN_SANDI = 8;
 
 export default function UbahKataSandiScreen() {
   const { palette, font } = useInk();
+  const { tr } = useLanguage();
   const router = useRouter();
   const { user } = useSession();
   const [lama, setLama] = useState("");
@@ -31,23 +33,33 @@ export default function UbahKataSandiScreen() {
     setGalatUlangi(null);
 
     if (!lama || !baru || !ulangi) {
-      setGalat("Isi ketiga kolom kata sandi.");
+      setGalat(tr("Isi ketiga kolom kata sandi.", "Fill in all three password fields."));
       return;
     }
     if (baru.length < MIN_SANDI) {
-      setGalat(`Kata sandi baru minimal ${MIN_SANDI} karakter.`);
+      setGalat(
+        tr(
+          `Kata sandi baru minimal ${MIN_SANDI} karakter.`,
+          `The new password must be at least ${MIN_SANDI} characters.`,
+        ),
+      );
       return;
     }
     if (baru === lama) {
-      setGalat("Kata sandi baru harus berbeda dari yang lama.");
+      setGalat(
+        tr(
+          "Kata sandi baru harus berbeda dari yang lama.",
+          "The new password must differ from the old one.",
+        ),
+      );
       return;
     }
     if (baru !== ulangi) {
-      setGalatUlangi("Kata sandi tidak sama");
+      setGalatUlangi(tr("Kata sandi tidak sama", "Passwords do not match"));
       return;
     }
     if (!user?.email) {
-      setGalat("Email akun belum dimuat. Coba lagi.");
+      setGalat(tr("Email akun belum dimuat. Coba lagi.", "Your account email is not loaded yet. Try again."));
       return;
     }
 
@@ -56,7 +68,11 @@ export default function UbahKataSandiScreen() {
       await ubahKataSandi(user.email, lama, baru);
       setSelesai(true);
     } catch (error) {
-      setGalat(error instanceof Error ? error.message : "Kata sandi gagal diperbarui.");
+      setGalat(
+        error instanceof Error
+          ? error.message
+          : tr("Kata sandi gagal diperbarui.", "Could not update the password."),
+      );
     } finally {
       setSibuk(false);
     }
@@ -64,7 +80,7 @@ export default function UbahKataSandiScreen() {
 
   return (
     <ScreenShell
-      header={{ title: "Ubah kata sandi", onBack: kembali }}
+      header={{ title: tr("Ubah kata sandi", "Change password"), onBack: kembali }}
       contentStyle={{ paddingBottom: 40 }}
     >
       <Text
@@ -76,12 +92,15 @@ export default function UbahKataSandiScreen() {
           marginBottom: 8,
         }}
       >
-        Masukkan kata sandi lama, lalu buat yang baru.
+        {tr(
+          "Masukkan kata sandi lama, lalu buat yang baru.",
+          "Enter your old password, then create a new one.",
+        )}
       </Text>
 
       <View style={{ gap: 16, marginTop: 8 }}>
         <InkInput
-          label="Kata sandi saat ini"
+          label={tr("Kata sandi saat ini", "Current password")}
           value={lama}
           onChangeText={setLama}
           secureTextEntry={!lihatLama}
@@ -91,7 +110,7 @@ export default function UbahKataSandiScreen() {
 
         <View style={{ gap: 6 }}>
           <InkInput
-            label="Kata sandi baru"
+            label={tr("Kata sandi baru", "New password")}
             value={baru}
             onChangeText={setBaru}
             secureTextEntry={!lihatBaru}
@@ -101,13 +120,16 @@ export default function UbahKataSandiScreen() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <Icon name="check" size={16} color={palette.blue} />
             <Text style={{ flex: 1, color: palette.mute, fontFamily: font.body, fontSize: 13 }}>
-              Minimal {MIN_SANDI} karakter, dan berbeda dari yang lama
+              {tr(
+                `Minimal ${MIN_SANDI} karakter, dan berbeda dari yang lama`,
+                `At least ${MIN_SANDI} characters, and different from the old one`,
+              )}
             </Text>
           </View>
         </View>
 
         <InkInput
-          label="Ulangi kata sandi baru"
+          label={tr("Ulangi kata sandi baru", "Repeat new password")}
           value={ulangi}
           onChangeText={setUlangi}
           secureTextEntry={!lihatUlangi}
@@ -138,15 +160,22 @@ export default function UbahKataSandiScreen() {
       </View>
 
       <View style={{ marginTop: 28 }}>
-        <InkButton label="Simpan kata sandi" onPress={simpan} loading={sibuk} />
+        <InkButton
+          label={tr("Simpan kata sandi", "Save password")}
+          onPress={simpan}
+          loading={sibuk}
+        />
       </View>
 
       <InkDialog
         visible={selesai}
-        title="Kata sandi diperbarui"
-        message="Gunakan kata sandi baru saat masuk berikutnya."
-        confirmLabel="Selesai"
-        cancelLabel="Tutup"
+        title={tr("Kata sandi diperbarui", "Password updated")}
+        message={tr(
+          "Gunakan kata sandi baru saat masuk berikutnya.",
+          "Use the new password the next time you sign in.",
+        )}
+        confirmLabel={tr("Selesai", "Done")}
+        cancelLabel={tr("Tutup", "Close")}
         onConfirm={() => {
           setSelesai(false);
           kembali();

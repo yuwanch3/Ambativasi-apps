@@ -11,6 +11,7 @@ import {
   Stamp,
 } from "../../../../components/ink";
 import type { IconName } from "../../../../components/ink";
+import { useLanguage } from "../../../../context/LanguageContext";
 import { getMapel, getSeri } from "../../../../src/data/katalog";
 import { useProgres } from "../../../../src/hooks/useSession";
 import { useInk } from "../../../../src/theme";
@@ -19,10 +20,12 @@ import {
   seriProgres,
   UJI_BUKA_SKOR,
 } from "../../../../src/utils/learning";
+import { judulSeri, labelSeri, namaMapel } from "../../../../src/utils/teks";
 const JUMLAH_SOAL_UJI = 50;
 
 export default function MulaiUjiScreen() {
   const { palette, font } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
   const params = useLocalSearchParams<{ mapel?: string; seri?: string }>();
   const mapel = getMapel(typeof params.mapel === "string" ? params.mapel : undefined);
@@ -31,9 +34,14 @@ export default function MulaiUjiScreen() {
 
   if (!mapel || !seri) {
     return (
-      <ScreenShell header={{ title: "Uji tidak ditemukan", onBack: () => router.back() }}>
+      <ScreenShell
+        header={{ title: tr("Uji tidak ditemukan", "Exam not found"), onBack: () => router.back() }}
+      >
         <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 15 }}>
-          Kembali dan pilih seri dari jalur pelajaran.
+          {tr(
+            "Kembali dan pilih seri dari jalur pelajaran.",
+            "Go back and pick a series from your learning path.",
+          )}
         </Text>
       </ScreenShell>
     );
@@ -47,18 +55,30 @@ export default function MulaiUjiScreen() {
   const aturan: { ikon: IconName; teks: string; mark?: boolean }[] = [
     {
       ikon: "check",
-      teks: `${JUMLAH_SOAL_UJI} soal pilihan ganda dari seluruh seri`,
+      teks: tr(
+        `${JUMLAH_SOAL_UJI} soal pilihan ganda dari seluruh seri`,
+        `${JUMLAH_SOAL_UJI} multiple-choice questions from the whole series`,
+      ),
       mark: true,
     },
     {
       ikon: "zap",
-      teks: "Sebagian soal dibuat otomatis oleh AI dari materi yang kamu pilih",
+      teks: tr(
+        "Sebagian soal dibuat otomatis oleh AI dari materi yang kamu pilih",
+        "Some questions are generated automatically by AI from the material you pick",
+      ),
     },
     {
       ikon: "check-circle",
       teks: seriBerikut
-        ? `Skor ${UJI_BUKA_SKOR} atau lebih membuka Seri ${seriBerikut.nomor} dan menambah XP`
-        : `Skor ${UJI_BUKA_SKOR} atau lebih menambah XP`,
+        ? tr(
+            `Skor ${UJI_BUKA_SKOR} atau lebih membuka ${labelSeri(seriBerikut.nomor, language)} dan menambah XP`,
+            `A score of ${UJI_BUKA_SKOR} or more unlocks ${labelSeri(seriBerikut.nomor, language)} and adds XP`,
+          )
+        : tr(
+            `Skor ${UJI_BUKA_SKOR} atau lebih menambah XP`,
+            `A score of ${UJI_BUKA_SKOR} or more adds XP`,
+          ),
     },
   ];
 
@@ -67,7 +87,7 @@ export default function MulaiUjiScreen() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <BackButton onPress={kembali} />
         <Text style={{ color: palette.mute, fontFamily: font.bodyBold, fontSize: 16 }}>
-          {mapel.namaId}
+          {namaMapel(mapel, language)}
         </Text>
       </View>
 
@@ -82,13 +102,13 @@ export default function MulaiUjiScreen() {
               letterSpacing: 1.4,
             }}
           >
-            UJI · SERI {seri.nomor}
+            {tr("UJI", "EXAM")} · {labelSeri(seri.nomor, language).toUpperCase()}
           </Text>
           <Text
             numberOfLines={2}
             style={{ color: palette.ink, fontFamily: font.display, fontSize: 30, lineHeight: 35 }}
           >
-            {seri.judulId}
+            {judulSeri(seri, language)}
           </Text>
         </View>
       </View>
@@ -155,19 +175,22 @@ export default function MulaiUjiScreen() {
 
       <View style={{ flexDirection: "row", gap: 10, marginTop: 16 }}>
         <KartuInfo
-          label="Skor terbaik"
-          nilai={skorTerbaik === null ? "Belum ada" : String(skorTerbaik)}
+          label={tr("Skor terbaik", "Best score")}
+          nilai={skorTerbaik === null ? tr("Belum ada", "None yet") : String(skorTerbaik)}
         />
-        <KartuInfo label="Syarat buka" nilai={`Latih ${UJI_BUKA_SKOR}+`} />
+        <KartuInfo
+          label={tr("Syarat buka", "Unlock rule")}
+          nilai={tr(`Latih ${UJI_BUKA_SKOR}+`, `Practice ${UJI_BUKA_SKOR}+`)}
+        />
       </View>
 
       <View style={{ gap: 10, marginTop: 28 }}>
         <InkButton
-          label="Mulai uji"
+          label={tr("Mulai uji", "Start exam")}
           onPress={() => router.push(routeSoal(mapel.id, seri.id, "uji"))}
         />
         <InkButton
-          label="Latihan dulu"
+          label={tr("Latihan dulu", "Practice first")}
           variant="secondary"
           onPress={() => router.push(routeSoal(mapel.id, seri.id, "latih"))}
         />

@@ -23,5 +23,6 @@ export { Stamp } from "./Stamp";
 export type { StampKey } from "./Stamp";
 export { StreakPill } from "./StreakPill";
 export { InkTabBar } from "./TabBar";
+export { UserAvatar } from "./UserAvatar";
 export { WeekStrip } from "./WeekStrip";
 export type { WeekDay } from "./WeekStrip";

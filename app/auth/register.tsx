@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 
 import { AuthFrame } from "../../components/auth/AuthFrame";
 import { Icon, InkButton, InkInput, InkPressable, Mascot } from "../../components/ink";
+import { useLanguage } from "../../context/LanguageContext";
 import { daftarAkun } from "../../src/services/authApi";
 import { useInk } from "../../src/theme";
 import { keLogin, kembaliAtau } from "../../src/utils/navigasi";
@@ -12,6 +13,7 @@ const MIN_SANDI = 8;
 
 export default function DaftarScreen() {
   const { palette, font } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -25,24 +27,28 @@ export default function DaftarScreen() {
     setGalat(null);
     setSukses(null);
     if (!username.trim() || !email.trim() || !sandi) {
-      setGalat("Isi nama pengguna, email, dan kata sandi.");
+      setGalat(tr("Isi nama pengguna, email, dan kata sandi.", "Fill in username, email, and password."));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setGalat("Format email tidak valid.");
+      setGalat(tr("Format email tidak valid.", "Invalid email format."));
       return;
     }
     if (sandi.length < MIN_SANDI) {
-      setGalat(`Kata sandi minimal ${MIN_SANDI} karakter.`);
+      setGalat(tr(`Kata sandi minimal ${MIN_SANDI} karakter.`, `Password must be at least ${MIN_SANDI} characters.`));
       return;
     }
     setSibuk(true);
     try {
-      const pesan = await daftarAkun(username.trim(), email.trim(), sandi);
-      setSukses(pesan);
+      await daftarAkun(username.trim(), email.trim(), sandi);
+      setSukses(
+        language === "en"
+          ? "Account created. Taking you to sign in..."
+          : "Akun berhasil dibuat. Mengarahkan ke halaman masuk...",
+      );
       setTimeout(() => keLogin(router), 1200);
     } catch (error) {
-      setGalat(error instanceof Error ? error.message : "Pendaftaran gagal.");
+      setGalat(error instanceof Error ? error.message : tr("Pendaftaran gagal.", "Sign up failed."));
     } finally {
       setSibuk(false);
     }
@@ -61,16 +67,16 @@ export default function DaftarScreen() {
             marginTop: 4,
           }}
         >
-          Daftar
+          {tr("Daftar", "Sign up")}
         </Text>
         <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 16 }}>
-          Buat akun untuk mulai belajar
+          {tr("Buat akun untuk mulai belajar", "Create an account to start learning")}
         </Text>
       </View>
 
       <View style={{ gap: 16 }}>
         <InkInput
-          label="Nama pengguna"
+          label={tr("Nama pengguna", "Username")}
           value={username}
           onChangeText={setUsername}
           autoCapitalize="words"
@@ -86,13 +92,13 @@ export default function DaftarScreen() {
           placeholder="nama@email.com"
         />
         <InkInput
-          label="Kata sandi"
+          label={tr("Kata sandi", "Password")}
           value={sandi}
           onChangeText={setSandi}
           secureTextEntry={!lihatSandi}
           onToggleSecure={() => setLihatSandi((v) => !v)}
           autoComplete="password"
-          note={`Minimal ${MIN_SANDI} karakter`}
+          note={tr(`Minimal ${MIN_SANDI} karakter`, `At least ${MIN_SANDI} characters`)}
         />
       </View>
 
@@ -115,7 +121,7 @@ export default function DaftarScreen() {
 
       <View style={{ flex: 1, minHeight: 40 }} />
 
-      <InkButton label="Daftar" onPress={submit} loading={sibuk} />
+      <InkButton label={tr("Daftar", "Sign up")} onPress={submit} loading={sibuk} />
       <View
         style={{
           flexDirection: "row",
@@ -126,11 +132,11 @@ export default function DaftarScreen() {
         }}
       >
         <Text style={{ color: palette.ink, fontFamily: font.body, fontSize: 15 }}>
-          Sudah punya akun?
+          {tr("Sudah punya akun?", "Already have an account?")}
         </Text>
         <InkPressable
           onPress={() => kembaliAtau(router, "/auth/login")}
-          accessibilityLabel="Masuk ke akun"
+          accessibilityLabel={tr("Masuk ke akun", "Sign in to your account")}
           style={{ minHeight: 44, justifyContent: "center" }}
         >
           <Text
@@ -141,7 +147,7 @@ export default function DaftarScreen() {
               textDecorationLine: "underline",
             }}
           >
-            Masuk
+            {tr("Masuk", "Sign in")}
           </Text>
         </InkPressable>
       </View>

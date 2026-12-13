@@ -33,8 +33,15 @@ export const stamp = {
   chemicalEor: { glyph: "EOR", bg: ink.white, fg: ink.ink, font: font.display },
 } as const;
 
-// Mode gelap (fase 3): paper -> ink, garis dan bayangan -> paper
+// Mode gelap: permukaan hangat yang lebih redup agar tidak menyilaukan.
+// Aksen dibuat lebih dalam supaya teks terang tetap terbaca.
 export const inkDark = {
-  paper: "#17161C", white: "#23222A", ink: "#F4F3EE", mute: "#A9A8B1",
-  sand: "#3A3944",
+  paper: "#151419",
+  white: "#201F26",
+  ink: "#E6E0D4",
+  mute: "#A29DA6",
+  vermilion: "#B0442F",
+  mark: "#7A5A1C",
+  blue: "#4F74D9",
+  sand: "#34323C",
 } as const;

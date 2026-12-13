@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 
 import { AuthFrame } from "../../components/auth/AuthFrame";
 import { Icon, InkButton, InkInput } from "../../components/ink";
+import { useLanguage } from "../../context/LanguageContext";
 import { simpanKataSandiBaru } from "../../src/services/authApi";
 import { useInk } from "../../src/theme";
 import { keLogin } from "../../src/utils/navigasi";
@@ -12,6 +13,7 @@ const MIN_SANDI = 8;
 
 export default function KataSandiBaruScreen() {
   const { palette, font } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
   const params = useLocalSearchParams<{ email?: string; token?: string }>();
   const email = typeof params.email === "string" ? params.email : "";
@@ -26,20 +28,35 @@ export default function KataSandiBaruScreen() {
     setGalat(null);
     setSukses(null);
     if (!email || !token) {
-      setGalat("Tautan reset tidak lengkap. Minta tautan baru dari halaman Lupa kata sandi.");
+      setGalat(
+        tr(
+          "Tautan reset tidak lengkap. Minta tautan baru dari halaman Lupa kata sandi.",
+          "The reset link is incomplete. Request a new link from the Forgot password page.",
+        ),
+      );
       return;
     }
     if (sandi.length < MIN_SANDI) {
-      setGalat(`Kata sandi minimal ${MIN_SANDI} karakter.`);
+      setGalat(
+        tr(`Kata sandi minimal ${MIN_SANDI} karakter.`, `Password must be at least ${MIN_SANDI} characters.`),
+      );
       return;
     }
     setSibuk(true);
     try {
-      const pesan = await simpanKataSandiBaru(email, sandi, token);
-      setSukses(pesan);
+      await simpanKataSandiBaru(email, sandi, token);
+      setSukses(
+        language === "en"
+          ? "Password updated. Taking you to sign in..."
+          : "Kata sandi berhasil diperbarui. Mengarahkan ke halaman masuk...",
+      );
       setTimeout(() => keLogin(router), 1500);
     } catch (error) {
-      setGalat(error instanceof Error ? error.message : "Kata sandi gagal diperbarui.");
+      setGalat(
+        error instanceof Error
+          ? error.message
+          : tr("Kata sandi gagal diperbarui.", "Could not update the password."),
+      );
     } finally {
       setSibuk(false);
     }
@@ -64,7 +81,7 @@ export default function KataSandiBaruScreen() {
       </View>
 
       <Text style={{ color: palette.ink, fontFamily: font.display, fontSize: 40, lineHeight: 46 }}>
-        Buat kata sandi baru
+        {tr("Buat kata sandi baru", "Create a new password")}
       </Text>
       <Text
         style={{
@@ -76,17 +93,20 @@ export default function KataSandiBaruScreen() {
           marginBottom: 20,
         }}
       >
-        Pilih kata sandi yang belum pernah kamu pakai.
+        {tr(
+          "Pilih kata sandi yang belum pernah kamu pakai.",
+          "Choose a password you have never used before.",
+        )}
       </Text>
 
       <InkInput
-        label="Kata sandi baru"
+        label={tr("Kata sandi baru", "New password")}
         value={sandi}
         onChangeText={setSandi}
         secureTextEntry={!lihat}
         onToggleSecure={() => setLihat((v) => !v)}
         autoComplete="password"
-        note={`Minimal ${MIN_SANDI} karakter`}
+        note={tr(`Minimal ${MIN_SANDI} karakter`, `At least ${MIN_SANDI} characters`)}
       />
 
       {galat ? (
@@ -108,7 +128,7 @@ export default function KataSandiBaruScreen() {
 
       <View style={{ flex: 1, minHeight: 48 }} />
 
-      <InkButton label="Simpan dan masuk" onPress={submit} loading={sibuk} />
+      <InkButton label={tr("Simpan dan masuk", "Save and sign in")} onPress={submit} loading={sibuk} />
     </AuthFrame>
   );
 }

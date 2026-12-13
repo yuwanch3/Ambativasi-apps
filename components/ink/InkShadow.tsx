@@ -25,7 +25,7 @@ export function InkShadow({
   visible = true,
   style,
 }: Props) {
-  const { palette } = useInk();
+  const { palette, isDark } = useInk();
   return (
     <View style={[styles.wrap, style]}>
       {visible ? (
@@ -34,7 +34,8 @@ export function InkShadow({
           style={[
             styles.shadow,
             {
-              backgroundColor: color ?? palette.ink,
+              // Di mode gelap bayangan ivory akan menyilaukan; pakai abu redup.
+              backgroundColor: color ?? (isDark ? palette.sand : palette.ink),
               borderRadius: radius,
               left: offset,
               top: offset,

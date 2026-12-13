@@ -4,12 +4,14 @@ import { Text, View } from "react-native";
 
 import { AuthFrame } from "../../components/auth/AuthFrame";
 import { Icon, InkButton, InkInput, InkPressable } from "../../components/ink";
+import { useLanguage } from "../../context/LanguageContext";
 import { lupaKataSandi } from "../../src/services/authApi";
 import { useInk } from "../../src/theme";
 import { kembaliAtau } from "../../src/utils/navigasi";
 
 export default function LupaKataSandiScreen() {
   const { palette, font } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [sibuk, setSibuk] = useState(false);
@@ -22,16 +24,24 @@ export default function LupaKataSandiScreen() {
     setGalat(null);
     setSukses(null);
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setGalat("Masukkan email akun yang valid.");
+      setGalat(tr("Masukkan email akun yang valid.", "Enter a valid account email."));
       return;
     }
     setSibuk(true);
     try {
-      const pesan = await lupaKataSandi(email.trim());
-      setSukses(pesan);
+      await lupaKataSandi(email.trim());
+      setSukses(
+        language === "en"
+          ? "Reset instructions have been sent to your email."
+          : "Petunjuk reset sudah dikirim ke emailmu.",
+      );
       setTimeout(kembali, 1500);
     } catch (error) {
-      setGalat(error instanceof Error ? error.message : "Permintaan reset gagal dikirim.");
+      setGalat(
+        error instanceof Error
+          ? error.message
+          : tr("Permintaan reset gagal dikirim.", "Could not send the reset request."),
+      );
     } finally {
       setSibuk(false);
     }
@@ -56,7 +66,7 @@ export default function LupaKataSandiScreen() {
       </View>
 
       <Text style={{ color: palette.ink, fontFamily: font.display, fontSize: 40, lineHeight: 46 }}>
-        Lupa kata sandi?
+        {tr("Lupa kata sandi?", "Forgot password?")}
       </Text>
       <Text
         style={{
@@ -68,7 +78,10 @@ export default function LupaKataSandiScreen() {
           marginBottom: 20,
         }}
       >
-        Masukkan email akunmu. Kami kirim petunjuk untuk membuat kata sandi baru.
+        {tr(
+          "Masukkan email akunmu. Kami kirim petunjuk untuk membuat kata sandi baru.",
+          "Enter your account email. We will send instructions to create a new password.",
+        )}
       </Text>
 
       <InkInput
@@ -101,10 +114,10 @@ export default function LupaKataSandiScreen() {
 
       <View style={{ flex: 1, minHeight: 48 }} />
 
-      <InkButton label="Reset kata sandi" onPress={submit} loading={sibuk} />
+      <InkButton label={tr("Reset kata sandi", "Reset password")} onPress={submit} loading={sibuk} />
       <InkPressable
         onPress={kembali}
-        accessibilityLabel="Kembali ke login"
+        accessibilityLabel={tr("Kembali ke login", "Back to sign in")}
         style={{ minHeight: 48, alignItems: "center", justifyContent: "center", marginTop: 8 }}
       >
         <Text
@@ -115,7 +128,7 @@ export default function LupaKataSandiScreen() {
             textDecorationLine: "underline",
           }}
         >
-          Kembali ke login
+          {tr("Kembali ke login", "Back to sign in")}
         </Text>
       </InkPressable>
     </AuthFrame>

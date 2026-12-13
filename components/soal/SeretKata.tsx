@@ -2,6 +2,7 @@ import React from "react";
 import { Text, View } from "react-native";
 
 import { Icon, InkPressable } from "../ink";
+import { useLanguage } from "../../context/LanguageContext";
 import type { SoalAI } from "../../src/service/geminiService";
 import { useInk } from "../../src/theme";
 import { correctKeys, type QuizAnswer } from "../../src/utils/quiz";
@@ -21,6 +22,7 @@ const HURUF = ["A", "B", "C", "D"] as const;
  */
 export function SeretKata({ soal, jawaban, onChange, diperiksa }: Props) {
   const { palette, font, radius } = useInk();
+  const { tr } = useLanguage();
   const terpilih = typeof jawaban === "string" ? jawaban : "";
   const kunci = correctKeys(soal)[0] ?? "";
   const kataTerpilih = terpilih && soal.pilihan ? soal.pilihan[terpilih as keyof typeof soal.pilihan] : "";
@@ -45,7 +47,7 @@ export function SeretKata({ soal, jawaban, onChange, diperiksa }: Props) {
             onPress={() => {
               if (!diperiksa) onChange("");
             }}
-            accessibilityLabel={`Batalkan ${kataTerpilih}`}
+            accessibilityLabel={tr(`Batalkan ${kataTerpilih}`, `Remove ${kataTerpilih}`)}
             style={{
               flexDirection: "row",
               alignItems: "center",
@@ -65,7 +67,10 @@ export function SeretKata({ soal, jawaban, onChange, diperiksa }: Props) {
           </InkPressable>
         ) : (
           <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 14 }}>
-            Ketuk kata di bawah untuk mengisi kotak.
+            {tr(
+              "Ketuk kata di bawah untuk mengisi kotak.",
+              "Tap a word below to fill the box.",
+            )}
           </Text>
         )}
       </View>

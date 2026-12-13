@@ -15,6 +15,7 @@ import {
 import { IsianKosong } from "../../../../components/soal/IsianKosong";
 import { PilihanGanda } from "../../../../components/soal/PilihanGanda";
 import { SeretKata } from "../../../../components/soal/SeretKata";
+import { useLanguage } from "../../../../context/LanguageContext";
 import { getMapel, getSeri } from "../../../../src/data/katalog";
 import { getRingkasanMateri } from "../../../../src/data/ringkasanMateri";
 import { useProgres } from "../../../../src/hooks/useSession";
@@ -33,6 +34,7 @@ import {
   type QuizMode,
 } from "../../../../src/utils/quiz";
 import { routeSoal, seriProgres, UJI_BUKA_SKOR } from "../../../../src/utils/learning";
+import { labelSeri, judulSeri, subSeri } from "../../../../src/utils/teks";
 
 function adaJawaban(jawaban: QuizAnswer | undefined): boolean {
   if (jawaban === undefined) return false;
@@ -42,6 +44,7 @@ function adaJawaban(jawaban: QuizAnswer | undefined): boolean {
 
 export default function SoalScreen() {
   const { palette, font } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
   const params = useLocalSearchParams<{
     mapel?: string;
@@ -75,20 +78,28 @@ export default function SoalScreen() {
       const data = await generateSoalDirectGemini(
         seri.sumberData,
         jumlah,
-        "Indonesia",
-        getRingkasanMateri(seri.sumberData),
+        language === "en" ? "English" : "Indonesia",
+        getRingkasanMateri(seri.sumberData, language),
       );
-      if (!data?.length) throw new Error("Server tidak mengirim soal. Coba lagi.");
+      if (!data?.length) {
+        throw new Error(
+          tr("Server tidak mengirim soal. Coba lagi.", "The server sent no questions. Try again."),
+        );
+      }
       setListSoal(data);
       setIndeks(0);
       setJawaban({});
       setDiperiksa({});
     } catch (error) {
-      setGalat(error instanceof Error ? error.message : "Soal gagal dibuat. Coba lagi.");
+      setGalat(
+        error instanceof Error
+          ? error.message
+          : tr("Soal gagal dibuat. Coba lagi.", "Could not create questions. Try again."),
+      );
     } finally {
       setMemuat(false);
     }
-  }, [seri, mode]);
+  }, [seri, mode, language, tr]);
 
   useEffect(() => {
     muatSoal();
@@ -104,9 +115,17 @@ export default function SoalScreen() {
 
   if (!mapel || !seri) {
     return (
-      <ScreenShell header={{ title: "Seri tidak ditemukan", onBack: () => router.back() }}>
+      <ScreenShell
+        header={{
+          title: tr("Seri tidak ditemukan", "Series not found"),
+          onBack: () => router.back(),
+        }}
+      >
         <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 15 }}>
-          Kembali dan pilih seri dari jalur pelajaran.
+          {tr(
+            "Kembali dan pilih seri dari jalur pelajaran.",
+            "Go back and pick a series from your learning path.",
+          )}
         </Text>
       </ScreenShell>
     );
@@ -118,7 +137,9 @@ export default function SoalScreen() {
 
   if (terkunci) {
     return (
-      <ScreenShell header={{ title: "Uji masih terkunci", onBack: kembali }}>
+      <ScreenShell
+        header={{ title: tr("Uji masih terkunci", "Exam still locked"), onBack: kembali }}
+      >
         <View style={{ alignItems: "center", gap: 16, paddingVertical: 24 }}>
           <Mascot size={80} />
           <Text
@@ -130,7 +151,10 @@ export default function SoalScreen() {
               textAlign: "center",
             }}
           >
-            Capai skor Latih minimal {UJI_BUKA_SKOR}% dulu
+            {tr(
+              `Capai skor Latih minimal ${UJI_BUKA_SKOR}% dulu`,
+              `Reach a Practice score of at least ${UJI_BUKA_SKOR}% first`,
+            )}
           </Text>
           <Text
             style={{
@@ -141,10 +165,13 @@ export default function SoalScreen() {
               textAlign: "center",
             }}
           >
-            Uji terbuka otomatis setelah skor Latih terbaikmu pada seri ini mencapai {UJI_BUKA_SKOR}%.
+            {tr(
+              `Uji terbuka otomatis setelah skor Latih terbaikmu pada seri ini mencapai ${UJI_BUKA_SKOR}%.`,
+              `The exam unlocks automatically once your best Practice score in this series reaches ${UJI_BUKA_SKOR}%.`,
+            )}
           </Text>
           <InkButton
-            label="Latih seri ini"
+            label={tr("Latih seri ini", "Practice this series")}
             iconRight="arrow-right"
             onPress={() => router.replace(routeSoal(mapel.id, seri.id, "latih"))}
           />
@@ -155,7 +182,13 @@ export default function SoalScreen() {
 
   if (memuat) {
     return (
-      <ScreenShell header={{ title: mode === "uji" ? "Uji" : "Latih", subtitle: seri.judulId, onBack: kembali }}>
+      <ScreenShell
+        header={{
+          title: mode === "uji" ? tr("Uji", "Exam") : tr("Latih", "Practice"),
+          subtitle: judulSeri(seri, language),
+          onBack: kembali,
+        }}
+      >
         <View style={{ alignItems: "center", gap: 16, paddingVertical: 48 }}>
           <Mascot size={80} />
           <ActivityIndicator color={palette.vermilion} />
@@ -167,7 +200,10 @@ export default function SoalScreen() {
               textAlign: "center",
             }}
           >
-            Amba sedang menyiapkan {mode === "uji" ? 50 : 10} soal dari materi ini…
+            {tr(
+              `Amba sedang menyiapkan ${mode === "uji" ? 50 : 10} soal dari materi ini…`,
+              `Amba is preparing ${mode === "uji" ? 50 : 10} questions from this material…`,
+            )}
           </Text>
         </View>
       </ScreenShell>
@@ -176,7 +212,9 @@ export default function SoalScreen() {
 
   if (galat || !listSoal.length) {
     return (
-      <ScreenShell header={{ title: "Soal gagal dibuat", onBack: kembali }}>
+      <ScreenShell
+        header={{ title: tr("Soal gagal dibuat", "Could not create questions"), onBack: kembali }}
+      >
         <View style={{ alignItems: "center", gap: 16, paddingVertical: 32 }}>
           <Icon name="alert-circle" size={40} color={palette.vermilion} />
           <Text
@@ -188,10 +226,10 @@ export default function SoalScreen() {
               textAlign: "center",
             }}
           >
-            {galat ?? "Soal tidak tersedia."}
+            {galat ?? tr("Soal tidak tersedia.", "Questions are not available.")}
           </Text>
-          <InkButton label="Coba lagi" icon="refresh-cw" onPress={muatSoal} />
-          <InkButton label="Kembali" variant="ghost" onPress={kembali} />
+          <InkButton label={tr("Coba lagi", "Try again")} icon="refresh-cw" onPress={muatSoal} />
+          <InkButton label={tr("Kembali", "Back")} variant="ghost" onPress={kembali} />
         </View>
       </ScreenShell>
     );
@@ -218,13 +256,14 @@ export default function SoalScreen() {
       meta: {
         mapel: mapel.id,
         seri: seri.id,
-        mapelNama: mapel.namaId,
-        seriJudul: seri.judulId,
+        mapelNama: language === "en" ? mapel.namaEn : mapel.namaId,
+        seriJudul: judulSeri(seri, language),
         mode,
         subtopik:
-          (typeof params.subtopik === "string" ? params.subtopik : undefined) ?? seri.subId,
+          (typeof params.subtopik === "string" ? params.subtopik : undefined) ??
+          subSeri(seri, language),
         sumberData: seri.sumberData,
-        ringkasan: getRingkasanMateri(seri.sumberData),
+        ringkasan: getRingkasanMateri(seri.sumberData, language),
         fokusId: `${mapel.id}.${seri.id}.${seri.bagian[0]?.id ?? ""}`,
       },
       soal: listSoal,
@@ -253,7 +292,7 @@ export default function SoalScreen() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <InkPressable
           onPress={() => setDialogKeluar(true)}
-          accessibilityLabel="Tutup sesi"
+          accessibilityLabel={tr("Tutup sesi", "Close session")}
           style={{
             width: 44,
             height: 44,
@@ -276,7 +315,7 @@ export default function SoalScreen() {
       </View>
 
       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 16, marginBottom: 14 }}>
-        <Chip label={`${typeLabel(soal.tipe_soal, "id")} · Seri ${seri.nomor}`} selected />
+        <Chip label={`${typeLabel(soal.tipe_soal, language)} · ${labelSeri(seri.nomor, language)}`} selected />
       </View>
 
       <Text
@@ -343,12 +382,12 @@ export default function SoalScreen() {
               color={benarSekarang ? palette.blue : palette.vermilion}
             />
             <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 15 }}>
-              {benarSekarang ? "Benar!" : "Belum tepat"}
+              {benarSekarang ? tr("Benar!", "Correct!") : tr("Belum tepat", "Not quite")}
             </Text>
           </View>
           {benarSekarang ? null : (
             <Text style={{ color: palette.ink, fontFamily: font.body, fontSize: 14, lineHeight: 21 }}>
-              Jawaban benar: {correctAnswerDisplay(soal)}
+              {tr("Jawaban benar", "Correct answer")}: {correctAnswerDisplay(soal)}
             </Text>
           )}
         </View>
@@ -357,13 +396,17 @@ export default function SoalScreen() {
       <View style={{ marginTop: 18 }}>
         {sudahDiperiksa ? (
           <InkButton
-            label={indeks >= listSoal.length - 1 ? "Lihat hasil" : "Lanjut"}
+            label={
+              indeks >= listSoal.length - 1
+                ? tr("Lihat hasil", "See results")
+                : tr("Lanjut", "Next")
+            }
             iconRight="arrow-right"
             onPress={lanjut}
           />
         ) : (
           <InkButton
-            label="Periksa"
+            label={tr("Periksa", "Check")}
             icon="check"
             disabled={!adaJawaban(jawabanSekarang)}
             onPress={periksa}
@@ -373,9 +416,12 @@ export default function SoalScreen() {
 
       <InkDialog
         visible={dialogKeluar}
-        title="Keluar dari sesi?"
-        message="Jawabanmu belum disimpan. Kamu bisa memulai sesi baru kapan saja."
-        confirmLabel="Keluar"
+        title={tr("Keluar dari sesi?", "Leave the session?")}
+        message={tr(
+          "Jawabanmu belum disimpan. Kamu bisa memulai sesi baru kapan saja.",
+          "Your answers are not saved yet. You can start a new session anytime.",
+        )}
+        confirmLabel={tr("Keluar", "Leave")}
         onConfirm={() => {
           setDialogKeluar(false);
           kembali();

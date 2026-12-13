@@ -10,6 +10,7 @@ import {
   OptionRow,
   ScreenShell,
 } from "../../../../components/ink";
+import { useLanguage } from "../../../../context/LanguageContext";
 import { useInk } from "../../../../src/theme";
 import {
   checkAnswer,
@@ -21,6 +22,7 @@ import {
 
 export default function BahasScreen() {
   const { palette, font, radius } = useInk();
+  const { tr } = useLanguage();
   const router = useRouter();
   const params = useLocalSearchParams<{ i?: string }>();
   const [hasil, setHasil] = useState<QuizResult | null>(null);
@@ -38,9 +40,11 @@ export default function BahasScreen() {
 
   if (!hasil) {
     return (
-      <ScreenShell header={{ title: "Bahas jawaban", onBack: () => router.back() }}>
+      <ScreenShell
+        header={{ title: tr("Bahas jawaban", "Review answers"), onBack: () => router.back() }}
+      >
         <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 15 }}>
-          Tidak ada hasil sesi untuk dibahas.
+          {tr("Tidak ada hasil sesi untuk dibahas.", "There is no session result to review.")}
         </Text>
       </ScreenShell>
     );
@@ -52,11 +56,12 @@ export default function BahasScreen() {
   const kunci = correctAnswerText(soal);
   const kunciHuruf = kunci.split(",").map((v) => v.trim());
   const jawabanHuruf = Array.isArray(jawaban) ? jawaban : jawaban ? [jawaban] : [];
+  const belumDijawab = tr("Belum dijawab", "Not answered");
 
   return (
     <ScreenShell
       header={{
-        title: "Bahas jawaban",
+        title: tr("Bahas jawaban", "Review answers"),
         subtitle: `${hasil.meta.mapelNama} · ${hasil.meta.seriJudul}`,
         onBack: () => router.back(),
       }}
@@ -74,7 +79,7 @@ export default function BahasScreen() {
             <InkShadow key={index} offset={3} radius={radius.md} visible={aktif}>
               <InkPressable
                 onPress={() => setIndeks(index)}
-                accessibilityLabel={`Soal ${index + 1}`}
+                accessibilityLabel={tr(`Soal ${index + 1}`, `Question ${index + 1}`)}
                 accessibilityState={{ selected: aktif }}
                 style={{
                   width: 44,
@@ -104,7 +109,7 @@ export default function BahasScreen() {
 
       <InkCard contentStyle={{ padding: 16, gap: 10 }} style={{ marginTop: 12 }}>
         <Text style={{ color: palette.mute, fontFamily: font.bodyBold, fontSize: 12, letterSpacing: 1 }}>
-          SOAL {indeks + 1}
+          {tr("SOAL", "QUESTION")} {indeks + 1}
         </Text>
         <Text style={{ color: palette.ink, fontFamily: font.display, fontSize: 20, lineHeight: 27 }}>
           {soal.pertanyaan}
@@ -114,14 +119,24 @@ export default function BahasScreen() {
       <View style={{ gap: 10, marginTop: 14 }}>
         {soal.tipe_soal === "fill_blank" ? (
           <>
-            <Text style={{ color: palette.mute, fontFamily: font.bodyBold, fontSize: 12 }}>JAWABANMU</Text>
-            <OptionRow letter="A" text={String(jawaban ?? "Belum dijawab")} state={benar ? "correct" : "wrong"} />
-            <Text style={{ color: palette.mute, fontFamily: font.bodyBold, fontSize: 12 }}>JAWABAN BENAR</Text>
+            <Text style={{ color: palette.mute, fontFamily: font.bodyBold, fontSize: 12 }}>
+              {tr("JAWABANMU", "YOUR ANSWER")}
+            </Text>
+            <OptionRow
+              letter="A"
+              text={String(jawaban ?? belumDijawab)}
+              state={benar ? "correct" : "wrong"}
+            />
+            <Text style={{ color: palette.mute, fontFamily: font.bodyBold, fontSize: 12 }}>
+              {tr("JAWABAN BENAR", "CORRECT ANSWER")}
+            </Text>
             <OptionRow letter="B" text={kunci} state="correct" />
           </>
         ) : (
           <>
-            <Text style={{ color: palette.mute, fontFamily: font.bodyBold, fontSize: 12 }}>JAWABANMU</Text>
+            <Text style={{ color: palette.mute, fontFamily: font.bodyBold, fontSize: 12 }}>
+              {tr("JAWABANMU", "YOUR ANSWER")}
+            </Text>
             {jawabanHuruf.length ? (
               jawabanHuruf.map((huruf) => (
                 <OptionRow
@@ -132,10 +147,14 @@ export default function BahasScreen() {
                 />
               ))
             ) : (
-              <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 14 }}>Belum dijawab</Text>
+              <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 14 }}>
+                {belumDijawab}
+              </Text>
             )}
 
-            <Text style={{ color: palette.mute, fontFamily: font.bodyBold, fontSize: 12 }}>JAWABAN BENAR</Text>
+            <Text style={{ color: palette.mute, fontFamily: font.bodyBold, fontSize: 12 }}>
+              {tr("JAWABAN BENAR", "CORRECT ANSWER")}
+            </Text>
             {kunciHuruf.map((huruf) => (
               <OptionRow
                 key={huruf}
@@ -159,15 +178,17 @@ export default function BahasScreen() {
           gap: 4,
         }}
       >
-        <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 13 }}>Catatan</Text>
+        <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 13 }}>
+          {tr("Catatan", "Note")}
+        </Text>
         <Text style={{ color: palette.ink, fontFamily: font.body, fontSize: 14, lineHeight: 21 }}>
-          Kunci jawaban: {correctAnswerDisplay(soal)}
+          {tr("Kunci jawaban", "Answer key")}: {correctAnswerDisplay(soal)}
         </Text>
       </View>
 
       <View style={{ flexDirection: "row", gap: 10, marginTop: 20 }}>
         <InkButton
-          label="Sebelumnya"
+          label={tr("Sebelumnya", "Previous")}
           variant="secondary"
           icon="chevron-left"
           style={{ flex: 1 }}
@@ -175,7 +196,7 @@ export default function BahasScreen() {
           onPress={() => setIndeks((nilai) => Math.max(0, nilai - 1))}
         />
         <InkButton
-          label="Berikutnya"
+          label={tr("Berikutnya", "Next")}
           iconRight="chevron-right"
           style={{ flex: 1 }}
           disabled={indeks >= hasil.soal.length - 1}

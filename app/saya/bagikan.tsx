@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { captureRef } from "react-native-view-shot";
 
@@ -13,25 +13,38 @@ import {
   ScreenShell,
   Stamp,
 } from "../../components/ink";
+import { useLanguage } from "../../context/LanguageContext";
 import { KATALOG } from "../../src/data/katalog";
 import { useProgres, useSession } from "../../src/hooks/useSession";
 import { getLeaderboard } from "../../src/services/progressApi";
 import { useInk } from "../../src/theme";
 import { levelInfo, seriProgres } from "../../src/utils/learning";
+import { namaMapel } from "../../src/utils/teks";
 
-const PESAN_AWAL = "Ini progres belajarku minggu ini.";
+const PESAN_AWAL_ID = "Ini progres belajarku minggu ini.";
+const PESAN_AWAL_EN = "Here is my learning progress this week.";
 
 export default function BagikanProgresScreen() {
   const { palette, font, radius } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
   const { user } = useSession();
   const { data: progres } = useProgres();
-  const [pesan, setPesan] = useState(PESAN_AWAL);
+  const [pesan, setPesan] = useState(() => tr(PESAN_AWAL_ID, PESAN_AWAL_EN));
   const [xp, setXp] = useState(0);
   const [level, setLevel] = useState(1);
   const [membagikan, setMembagikan] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
   const kartu = useRef<View | null>(null);
+  const angka = language === "en" ? "en-GB" : "id-ID";
+
+  // Ikuti bahasa bila pesan masih bawaan (belum diubah pengguna).
+  useEffect(() => {
+    const bawaan = language === "en" ? PESAN_AWAL_EN : PESAN_AWAL_ID;
+    setPesan((sebelum) =>
+      sebelum === PESAN_AWAL_ID || sebelum === PESAN_AWAL_EN ? bawaan : sebelum,
+    );
+  }, [language]);
 
   useFocusEffect(
     useCallback(() => {
@@ -75,13 +88,20 @@ export default function BagikanProgresScreen() {
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(uri, {
           mimeType: "image/png",
-          dialogTitle: "Bagikan progres",
+          dialogTitle: tr("Bagikan progres", "Share progress"),
         });
       } else {
-        setGalat("Fitur berbagi tidak tersedia di perangkat ini.");
+        setGalat(
+          tr(
+            "Fitur berbagi tidak tersedia di perangkat ini.",
+            "Sharing is not available on this device.",
+          ),
+        );
       }
     } catch {
-      setGalat("Kartu gagal dibagikan. Coba lagi.");
+      setGalat(
+        tr("Kartu gagal dibagikan. Coba lagi.", "Could not share the card. Try again."),
+      );
     } finally {
       setMembagikan(false);
     }
@@ -90,21 +110,21 @@ export default function BagikanProgresScreen() {
   return (
     <ScreenShell
       header={{
-        title: "Bagikan progres",
-        subtitle: "Pamerkan pencapaianmu",
+        title: tr("Bagikan progres", "Share progress"),
+        subtitle: tr("Pamerkan pencapaianmu", "Show off your achievement"),
         onBack: kembali,
       }}
       contentStyle={{ paddingBottom: 48 }}
     >
       <InkInput
-        label="Pesan di kartu"
+        label={tr("Pesan di kartu", "Message on the card")}
         value={pesan}
         onChangeText={setPesan}
-        placeholder="Tulis pesan singkat"
+        placeholder={tr("Tulis pesan singkat", "Write a short message")}
       />
 
       <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 15, marginTop: 20 }}>
-        Pratinjau kartu
+        {tr("Pratinjau kartu", "Card preview")}
       </Text>
 
       <View style={{ marginTop: 10 }}>
@@ -131,7 +151,7 @@ export default function BagikanProgresScreen() {
                   {user?.username || "Ambativasi"}
                 </Text>
                 <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 14 }}>
-                  Belajar makin asik
+                  {tr("Belajar makin asik", "Learning made fun")}
                 </Text>
               </View>
             </View>
@@ -144,9 +164,17 @@ export default function BagikanProgresScreen() {
             </Text>
 
             <View style={{ flexDirection: "row", gap: 8 }}>
-              <Tile nilai={`${progres?.streak ?? 0}`} label="hari streak" bg={palette.mark} />
-              <Tile nilai={xp.toLocaleString("id-ID")} label="total XP" bg={palette.white} />
-              <Tile nilai={`Lv. ${level}`} label="level" bg={palette.white} />
+              <Tile
+                nilai={`${progres?.streak ?? 0}`}
+                label={tr("hari streak", "day streak")}
+                bg={palette.mark}
+              />
+              <Tile
+                nilai={xp.toLocaleString(angka)}
+                label={tr("total XP", "total XP")}
+                bg={palette.white}
+              />
+              <Tile nilai={`Lv. ${level}`} label={tr("level", "level")} bg={palette.white} />
             </View>
 
             <View
@@ -166,7 +194,7 @@ export default function BagikanProgresScreen() {
                   letterSpacing: 1.4,
                 }}
               >
-                SKOR TERBAIK PER MAPEL
+                {tr("SKOR TERBAIK PER MAPEL", "BEST SCORE PER SUBJECT")}
               </Text>
               {skorMapel.map(({ mapel, terbaik }) => (
                 <View key={mapel.id} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -175,7 +203,7 @@ export default function BagikanProgresScreen() {
                     numberOfLines={1}
                     style={{ flex: 1, color: palette.ink, fontFamily: font.bodyBold, fontSize: 15 }}
                   >
-                    {mapel.namaId}
+                    {namaMapel(mapel, language)}
                   </Text>
                   <View
                     style={{
@@ -225,7 +253,7 @@ export default function BagikanProgresScreen() {
 
       <View style={{ marginTop: 20 }}>
         <InkButton
-          label="Bagikan ke WhatsApp"
+          label={tr("Bagikan ke WhatsApp", "Share to WhatsApp")}
           icon="share"
           onPress={bagikan}
           loading={membagikan}
@@ -239,7 +267,10 @@ export default function BagikanProgresScreen() {
             marginTop: 10,
           }}
         >
-          Lembar berbagi Android akan terbuka. Pilih WhatsApp untuk mengirim gambarnya.
+          {tr(
+            "Lembar berbagi Android akan terbuka. Pilih WhatsApp untuk mengirim gambarnya.",
+            "The Android share sheet will open. Choose WhatsApp to send the image.",
+          )}
         </Text>
       </View>
     </ScreenShell>

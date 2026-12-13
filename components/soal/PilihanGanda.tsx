@@ -2,6 +2,7 @@ import React from "react";
 import { Text, View } from "react-native";
 
 import { OptionRow, type OptionState } from "../ink";
+import { useLanguage } from "../../context/LanguageContext";
 import type { SoalAI } from "../../src/service/geminiService";
 import { useInk } from "../../src/theme";
 import { correctKeys, type QuizAnswer } from "../../src/utils/quiz";
@@ -18,6 +19,7 @@ const HURUF = ["A", "B", "C", "D"] as const;
 /** Pilihan tunggal dan pilihan ganda (jawaban lebih dari satu). */
 export function PilihanGanda({ soal, jawaban, onChange, diperiksa }: Props) {
   const { palette, font } = useInk();
+  const { tr } = useLanguage();
   const multi = soal.tipe_soal === "multiple_choice";
   const kunci = correctKeys(soal);
   const terpilih = Array.isArray(jawaban) ? jawaban : jawaban ? [jawaban] : [];
@@ -37,7 +39,7 @@ export function PilihanGanda({ soal, jawaban, onChange, diperiksa }: Props) {
     <View style={{ gap: 10 }}>
       {multi ? (
         <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 13 }}>
-          Pilih semua jawaban yang benar.
+          {tr("Pilih semua jawaban yang benar.", "Choose all correct answers.")}
         </Text>
       ) : null}
       {soal.pilihan

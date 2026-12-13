@@ -1,4 +1,5 @@
 import API_URL, { apiFetch } from "../../config";
+import { pesanAktif } from "../utils/pesan";
 
 /** Endpoint akun: ubah email bertiket dan ubah kata sandi. */
 
@@ -7,7 +8,7 @@ async function bacaJson(response: Response): Promise<any> {
   try {
     return JSON.parse(teks);
   } catch {
-    throw new Error("Respon server tidak valid.");
+    throw new Error(pesanAktif("Respon server tidak valid.", "Invalid server response."));
   }
 }
 
@@ -31,7 +32,7 @@ export async function kirimKodeVerifikasi(email: string): Promise<HasilKirimKode
   }
   return {
     ok: false,
-    pesan: data.message || "Kode verifikasi gagal dikirim.",
+    pesan: data.message || pesanAktif("Kode verifikasi gagal dikirim.", "Could not send the verification code."),
     cooldown: data.cooldown != null ? Number(data.cooldown) : undefined,
   };
 }
@@ -52,7 +53,7 @@ export async function verifikasiKode(email: string, code: string): Promise<Hasil
   }
   return {
     ok: false,
-    pesan: data.message || "Kode verifikasi tidak valid atau sudah kedaluwarsa.",
+    pesan: data.message || pesanAktif("Kode verifikasi tidak valid atau sudah kedaluwarsa.", "Invalid or expired verification code."),
   };
 }
 
@@ -68,9 +69,9 @@ export async function simpanEmailBaru(
   });
   const data = await bacaJson(response);
   if (data.status === "success" || data.success) {
-    return data.message || "Email berhasil diperbarui.";
+    return data.message || pesanAktif("Email berhasil diperbarui.", "Email updated successfully.");
   }
-  throw new Error(data.message || "Email gagal diperbarui.");
+  throw new Error(data.message || pesanAktif("Email gagal diperbarui.", "Could not update the email."));
 }
 
 export async function ubahKataSandi(
@@ -85,7 +86,7 @@ export async function ubahKataSandi(
   });
   const data = await bacaJson(response);
   if (data.status === "success" || data.success) {
-    return data.message || "Kata sandi berhasil diperbarui.";
+    return data.message || pesanAktif("Kata sandi berhasil diperbarui.", "Password updated successfully.");
   }
-  throw new Error(data.message || "Kata sandi gagal diperbarui.");
+  throw new Error(data.message || pesanAktif("Kata sandi gagal diperbarui.", "Could not update the password."));
 }

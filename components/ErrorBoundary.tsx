@@ -1,6 +1,9 @@
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { getActiveLanguage } from "../context/LanguageContext";
+import { getActiveColors } from "../context/ThemeContext";
+
 type Props = { children: React.ReactNode };
 type State = { error: Error | null };
 
@@ -24,24 +27,34 @@ export default class ErrorBoundary extends React.Component<Props, State> {
     const { error } = this.state;
     if (!error) return this.props.children;
 
+    const colors = getActiveColors();
+    const en = getActiveLanguage() === "en";
+
     return (
-      <View style={styles.wrap}>
-        <Text style={styles.judul}>Terjadi kesalahan</Text>
-        <Text style={styles.ket}>
-          Aplikasi berhenti menampilkan layar ini. Coba lagi; bila tetap gagal, laporkan pesan
-          berikut.
+      <View style={[styles.wrap, { backgroundColor: colors.background }]}>
+        <Text style={[styles.judul, { color: colors.text }]}>
+          {en ? "Something went wrong" : "Terjadi kesalahan"}
         </Text>
-        <ScrollView style={styles.pesanBox} contentContainerStyle={styles.pesanIsi}>
-          <Text selectable style={styles.pesan}>
+        <Text style={[styles.ket, { color: colors.subtext }]}>
+          {en
+            ? "The app stopped showing this screen. Try again; if it keeps failing, report the message below."
+            : "Aplikasi berhenti menampilkan layar ini. Coba lagi; bila tetap gagal, laporkan pesan berikut."}
+        </Text>
+        <ScrollView
+          style={[styles.pesanBox, { backgroundColor: colors.card, borderColor: colors.border }]}
+          contentContainerStyle={styles.pesanIsi}
+        >
+          <Text selectable style={[styles.pesan, { color: colors.text }]}>
             {error.message || String(error)}
           </Text>
         </ScrollView>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={en ? "Try again" : "Coba lagi"}
           onPress={() => this.setState({ error: null })}
           style={styles.tombol}
         >
-          <Text style={styles.tombolTeks}>Coba lagi</Text>
+          <Text style={styles.tombolTeks}>{en ? "Try again" : "Coba lagi"}</Text>
         </Pressable>
       </View>
     );
@@ -51,33 +64,27 @@ export default class ErrorBoundary extends React.Component<Props, State> {
 const styles = StyleSheet.create({
   wrap: {
     flex: 1,
-    backgroundColor: "#F7F2E7",
     paddingHorizontal: 24,
     paddingVertical: 48,
     justifyContent: "center",
   },
   judul: {
-    color: "#1F1B16",
     fontSize: 22,
     fontWeight: "700",
     marginBottom: 8,
   },
   ket: {
-    color: "#5A5348",
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 16,
   },
   pesanBox: {
     maxHeight: 180,
-    backgroundColor: "#FFFDF7",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E3DAC8",
   },
   pesanIsi: { padding: 12 },
   pesan: {
-    color: "#A3341F",
     fontSize: 12,
     fontFamily: "monospace",
   },

@@ -11,6 +11,7 @@ import {
   ScreenShell,
   Stamp,
 } from "../../../components/ink";
+import { useLanguage } from "../../../context/LanguageContext";
 import { getMapel, type Seri } from "../../../src/data/katalog";
 import { useProgres } from "../../../src/hooks/useSession";
 import { useInk } from "../../../src/theme";
@@ -23,9 +24,11 @@ import {
   seriTuntas,
   UJI_BUKA_SKOR,
 } from "../../../src/utils/learning";
+import { judulSeri, labelSeri, namaMapel, subSeri } from "../../../src/utils/teks";
 
 export default function JalurScreen() {
   const { palette, font } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
   const params = useLocalSearchParams<{ mapel?: string }>();
   const mapel = getMapel(typeof params.mapel === "string" ? params.mapel : undefined);
@@ -33,9 +36,14 @@ export default function JalurScreen() {
 
   if (!mapel) {
     return (
-      <ScreenShell header={{ title: "Mapel tidak ditemukan", onBack: () => router.back() }}>
+      <ScreenShell
+        header={{ title: tr("Mapel tidak ditemukan", "Subject not found"), onBack: () => router.back() }}
+      >
         <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 15 }}>
-          Kembali dan pilih pelajaran dari tab Belajar.
+          {tr(
+            "Kembali dan pilih pelajaran dari tab Belajar.",
+            "Go back and pick a subject from the Learn tab.",
+          )}
         </Text>
       </ScreenShell>
     );
@@ -50,7 +58,7 @@ export default function JalurScreen() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <BackButton onPress={kembali} />
         <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 16 }}>
-          Pelajaran
+          {tr("Pelajaran", "Subject")}
         </Text>
       </View>
 
@@ -61,10 +69,13 @@ export default function JalurScreen() {
             numberOfLines={2}
             style={{ color: palette.ink, fontFamily: font.display, fontSize: 30, lineHeight: 35 }}
           >
-            {mapel.namaId}
+            {namaMapel(mapel, language)}
           </Text>
           <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 14, marginTop: 2 }}>
-            {mapel.seri.length} seri · {ringkas?.seriSelesai ?? 0} selesai
+            {tr(
+              `${mapel.seri.length} seri · ${ringkas?.seriSelesai ?? 0} selesai`,
+              `${mapel.seri.length} series · ${ringkas?.seriSelesai ?? 0} completed`,
+            )}
           </Text>
         </View>
       </View>
@@ -114,13 +125,14 @@ function JalurSeri({
   terakhir: boolean;
 }) {
   const { palette, font } = useInk();
+  const { language, tr } = useLanguage();
   const router = useRouter();
 
   const selesai = status === "selesai";
   const aktif = status === "aktif";
   const nodeBg = selesai ? palette.ink : aktif ? palette.vermilion : palette.paper;
   const nodeFg = selesai ? palette.paper : palette.ink;
-  const judul = `Seri ${seri.nomor} · ${seri.judulId}`;
+  const judul = `${labelSeri(seri.nomor, language)} · ${judulSeri(seri, language)}`;
 
   return (
     <View style={{ flexDirection: "row", gap: 12 }}>
@@ -173,7 +185,10 @@ function JalurSeri({
               {judul}
             </Text>
             <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 13 }}>
-              Selesai · skor terbaik {uji ?? latih ?? 0}
+              {tr(
+                `Selesai · skor terbaik ${uji ?? latih ?? 0}`,
+                `Completed · best score ${uji ?? latih ?? 0}`,
+              )}
             </Text>
           </InkCard>
         ) : aktif ? (
@@ -184,7 +199,7 @@ function JalurSeri({
               {judul}
             </Text>
             <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 14 }}>
-              {seri.subId}
+              {subSeri(seri, language)}
             </Text>
 
             <View style={{ flexDirection: "row", gap: 8, marginTop: 2 }}>
@@ -193,7 +208,7 @@ function JalurSeri({
                 height={48}
                 style={{ flex: 1 }}
                 variant="mark"
-                label="Baca"
+                label={tr("Baca", "Read")}
                 icon={baca ? "check" : "book-open"}
                 onPress={() => router.push(routeBaca(mapelId, seri.id))}
               />
@@ -202,7 +217,7 @@ function JalurSeri({
                 height={48}
                 style={{ flex: 1 }}
                 variant="primary"
-                label="Latih"
+                label={tr("Latih", "Practice")}
                 icon="play"
                 onPress={() => router.push(routeSoal(mapelId, seri.id, "latih"))}
               />
@@ -212,12 +227,18 @@ function JalurSeri({
                   height={48}
                   style={{ flex: 1 }}
                   variant="secondary"
-                  label="Uji"
+                  label={tr("Uji", "Exam")}
                   icon="check-circle"
                   onPress={() => router.push(routeUji(mapelId, seri.id))}
                 />
               ) : (
-                <InkButton small height={48} style={{ flex: 1 }} variant="locked" label="Uji" />
+                <InkButton
+                  small
+                  height={48}
+                  style={{ flex: 1 }}
+                  variant="locked"
+                  label={tr("Uji", "Exam")}
+                />
               )}
             </View>
 
@@ -230,7 +251,10 @@ function JalurSeri({
                   lineHeight: 19,
                 }}
               >
-                Selesaikan Latih dengan skor {UJI_BUKA_SKOR}+ untuk membuka Uji.
+                {tr(
+                  `Selesaikan Latih dengan skor ${UJI_BUKA_SKOR}+ untuk membuka Uji.`,
+                  `Finish Practice with a score of ${UJI_BUKA_SKOR}+ to unlock the Exam.`,
+                )}
               </Text>
             )}
           </InkCard>
@@ -254,7 +278,10 @@ function JalurSeri({
                 {judul}
               </Text>
               <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 13, marginTop: 2 }}>
-                Selesaikan Seri {seri.nomor - 1} untuk membuka
+                {tr(
+                  `Selesaikan Seri ${seri.nomor - 1} untuk membuka`,
+                  `Complete Series ${seri.nomor - 1} to unlock`,
+                )}
               </Text>
             </View>
             <Icon name="lock" size={20} color={palette.mute} />

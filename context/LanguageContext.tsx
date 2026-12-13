@@ -7,6 +7,14 @@ interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => Promise<void>;
   t: (key: string) => string;
+  /** Pilih teks Indonesia atau Inggris sesuai bahasa aplikasi. */
+  tr: (id: string, en: string) => string;
+}
+
+/** Bahasa aktif di luar React (mis. ErrorBoundary), diperbarui oleh provider. */
+let activeLanguage: Language = "id";
+export function getActiveLanguage(): Language {
+  return activeLanguage;
 }
 
 // KAMUS TRANSLASI APLIKASI
@@ -317,6 +325,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>("id");
+  activeLanguage = language;
 
   useEffect(() => {
     loadLanguage();
@@ -346,8 +355,10 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return translations[language][key] || key;
   };
 
+  const tr = (id: string, en: string): string => (language === "en" ? en : id);
+
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t, tr }}>
       {children}
     </LanguageContext.Provider>
   );

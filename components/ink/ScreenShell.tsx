@@ -1,9 +1,12 @@
 import React from "react";
 import {
+  Keyboard,
+  KeyboardAvoidingView,
   ScrollView,
   StyleProp,
   StyleSheet,
   Text,
+  TextInput,
   View,
   ViewStyle,
 } from "react-native";
@@ -11,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 
 import { useInk } from "../../src/theme/useInk";
+import { useLanguage } from "../../context/LanguageContext";
 import { DotGrid } from "./DotGrid";
 import { Icon } from "./Icon";
 import { InkPressable } from "./InkPressable";
@@ -32,9 +36,15 @@ type Props = {
   contentStyle?: StyleProp<ViewStyle>;
   style?: StyleProp<ViewStyle>;
   edges?: ("top" | "bottom" | "left" | "right")[];
+  /** Matikan dorongan keyboard untuk layar yang mengatur sendiri (mis. kamera/mic). */
+  avoidKeyboard?: boolean;
 };
 
-/** Kerangka semua layar baru: kertas bertitik + header Tinta + padding 20. */
+/**
+ * Kerangka semua layar baru: kertas bertitik + header Tinta + padding 20.
+ * Amanan bawah selalu aktif (teks/versi tidak tertutup navigasi HP), dan isi
+ * didorong di atas keyboard. Di layar bertab, tab bar yang mengurus inset bawah.
+ */
 export function ScreenShell({
   children,
   header,
@@ -42,9 +52,28 @@ export function ScreenShell({
   tabbed = false,
   contentStyle,
   style,
-  edges = ["top"],
+  edges,
+  avoidKeyboard = true,
 }: Props) {
   const { palette, isDark } = useInk();
+  const safeEdges = edges ?? (tabbed ? ["top"] : ["top", "bottom"]);
+  const refGulir = React.useRef<ScrollView>(null);
+
+  // Saat keyboard muncul, gulir kolom aktif ke atas keyboard.
+  // KeyboardAvoidingView hanya menyusutkan tinggi; tanpa ini input yang
+  // berada di bawah layar tetap tersembunyi di balik keyboard.
+  React.useEffect(() => {
+    if (!scroll) return;
+    const langganan = Keyboard.addListener("keyboardDidShow", () => {
+      const kolom = TextInput.State.currentlyFocusedInput();
+      if (!kolom) return;
+      setTimeout(() => {
+        refGulir.current?.scrollResponderScrollNativeHandleToKeyboard(kolom, 28, true);
+      }, 140);
+    });
+    return () => langganan.remove();
+  }, [scroll]);
+
   const content = (
     <>
       {header ? <ScreenHeader {...header} /> : null}
@@ -52,27 +81,36 @@ export function ScreenShell({
     </>
   );
 
+  const isi = scroll ? (
+    <ScrollView
+      ref={refGulir}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={[
+        styles.content,
+        { paddingBottom: tabbed ? 120 : 40 },
+        contentStyle,
+      ]}
+    >
+      {content}
+    </ScrollView>
+  ) : (
+    <View style={[styles.content, styles.flex, contentStyle]}>{content}</View>
+  );
+
   return (
     <SafeAreaView
-      edges={edges}
+      edges={safeEdges as ("top" | "bottom" | "left" | "right")[]}
       style={[styles.safe, { backgroundColor: palette.paper }, style]}
     >
       <StatusBar style={isDark ? "light" : "dark"} />
       <DotGrid />
-      {scroll ? (
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[
-            styles.content,
-            { paddingBottom: tabbed ? 120 : 40 },
-            contentStyle,
-          ]}
-        >
-          {content}
-        </ScrollView>
+      {avoidKeyboard ? (
+        <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+          {isi}
+        </KeyboardAvoidingView>
       ) : (
-        <View style={[styles.content, styles.flex, contentStyle]}>{content}</View>
+        isi
       )}
     </SafeAreaView>
   );
@@ -110,12 +148,13 @@ export function BackButton({
   size?: number;
 }) {
   const { palette, radius, font } = useInk();
+  const { tr } = useLanguage();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
       <InkShadow offset={2} radius={radius.pill} style={{ alignSelf: "flex-start" }}>
         <InkPressable
           onPress={onPress}
-          accessibilityLabel={label ?? "Kembali"}
+          accessibilityLabel={label ?? tr("Kembali", "Back")}
           style={{
             width: size,
             height: size,

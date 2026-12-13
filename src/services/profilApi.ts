@@ -2,35 +2,53 @@ import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
 import API_URL, { apiFetch } from "../../config";
+import { pesanAktif } from "../utils/pesan";
 import { patchSessionUser } from "./sessionStore";
 
+export type FotoPilihan = { uri: string; width: number; height: number };
+
 /**
- * Unggah foto profil (dipakai layar Ubah profil).
- * Pemilih gambar memakai pemotong bawaan sistem (rasio 1:1), lalu hasilnya
- * diperkecil ke 512 px sebelum dikirim ke server.
+ * Buka galeri tanpa pemotong bawaan sistem.
+ * Pemotongan dilakukan di dalam aplikasi supaya pengguna selalu mendapat
+ * pratinjau dan tombol simpan yang jelas (lihat layar Ubah profil).
  */
-export async function pilihDanUnggahFoto(email: string): Promise<string> {
+export async function pilihFotoProfil(): Promise<FotoPilihan | null> {
   const izin = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!izin.granted) {
-    throw new Error("Aplikasi butuh izin galeri untuk mengganti foto profil.");
+    throw new Error(pesanAktif("Aplikasi butuh izin galeri untuk mengganti foto profil.", "The app needs gallery permission to change your profile photo."));
   }
 
   const hasil = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ImagePicker.MediaTypeOptions.Images,
-    allowsEditing: true,
-    aspect: [1, 1],
-    quality: 0.9,
+    allowsEditing: false,
+    quality: 1,
   });
-  if (hasil.canceled || !hasil.assets[0]?.uri) {
-    return "";
-  }
+  const aset = hasil.canceled ? undefined : hasil.assets[0];
+  if (!aset?.uri) return null;
+  return { uri: aset.uri, width: aset.width ?? 1, height: aset.height ?? 1 };
+}
 
-  let uri = hasil.assets[0].uri;
+/**
+ * Potong persegi di tengah, perkecil ke 512 px, lalu unggah.
+ * Ukuran asli dipakai untuk menghitung area potong sehingga hasilnya tidak
+ * gepeng walau gambar bukan persegi.
+ */
+export async function unggahFotoProfil(email: string, foto: FotoPilihan): Promise<string> {
+  let uri = foto.uri;
   try {
+    const lebar = foto.width || 1;
+    const tinggi = foto.height || 1;
+    const sisi = Math.min(lebar, tinggi);
+    const crop = {
+      originX: Math.max(0, Math.round((lebar - sisi) / 2)),
+      originY: Math.max(0, Math.round((tinggi - sisi) / 2)),
+      width: sisi,
+      height: sisi,
+    };
     const kecil = await ImageManipulator.manipulateAsync(
       uri,
-      [{ resize: { width: 512 } }],
-      { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG },
+      [{ crop }, { resize: { width: 512, height: 512 } }],
+      { compress: 0.85, format: ImageManipulator.SaveFormat.JPEG },
     );
     uri = kecil.uri;
   } catch {
@@ -51,7 +69,7 @@ export async function pilihDanUnggahFoto(email: string): Promise<string> {
   });
   const data = await response.json();
   if (!(data.status === "success" || data.success)) {
-    throw new Error(data.message || "Foto profil gagal diunggah.");
+    throw new Error(data.message || pesanAktif("Foto profil gagal diunggah.", "Could not upload the profile photo."));
   }
   return data.profile_image as string;
 }
@@ -92,7 +110,7 @@ export async function simpanUsername(email: string, username: string): Promise<v
       data = {};
     }
     if (!(data.status === "success" || data.success) && !response.ok) {
-      throw new Error(data.message || "Nama pengguna gagal disimpan.");
+      throw new Error(data.message || pesanAktif("Nama pengguna gagal disimpan.", "Could not save the username."));
     }
   }
 

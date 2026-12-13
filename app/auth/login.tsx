@@ -11,6 +11,7 @@ import {
   Mascot,
 } from "../../components/ink";
 import API_URL, { apiFetch } from "../../config";
+import { useLanguage } from "../../context/LanguageContext";
 import { masuk } from "../../src/services/authApi";
 import { saveSessionUser } from "../../src/services/sessionStore";
 import { setAuthToken } from "../../src/services/tokenStorage";
@@ -21,6 +22,7 @@ type StatusServer = "memeriksa" | "online" | "offline";
 
 export default function MasukScreen() {
   const { palette, font } = useInk();
+  const { tr } = useLanguage();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [sandi, setSandi] = useState("");
@@ -45,11 +47,11 @@ export default function MasukScreen() {
 
   const submit = async () => {
     if (!email.trim() || !sandi) {
-      setGalat("Isi email dan kata sandi.");
+      setGalat(tr("Isi email dan kata sandi.", "Enter your email and password."));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setGalat("Format email tidak valid.");
+      setGalat(tr("Format email tidak valid.", "Invalid email format."));
       return;
     }
     setGalat(null);
@@ -60,7 +62,7 @@ export default function MasukScreen() {
       await saveSessionUser(hasil.user);
       gantiBersih(router, "/(tabs)");
     } catch (error) {
-      setGalat(error instanceof Error ? error.message : "Gagal masuk.");
+      setGalat(error instanceof Error ? error.message : tr("Gagal masuk.", "Sign in failed."));
     } finally {
       setSibuk(false);
     }
@@ -84,7 +86,7 @@ export default function MasukScreen() {
         >
           <Icon name="loader" size={20} />
           <Text style={{ flex: 1, color: palette.ink, fontFamily: font.body, fontSize: 15 }}>
-            Memeriksa koneksi server...
+            {tr("Memeriksa koneksi server...", "Checking server connection...")}
           </Text>
         </View>
       ) : status === "offline" ? (
@@ -103,11 +105,11 @@ export default function MasukScreen() {
         >
           <Icon name="alert-circle" size={20} color={palette.vermilion} />
           <Text style={{ flex: 1, color: palette.ink, fontFamily: font.bodyBold, fontSize: 15 }}>
-            Server belum terhubung.
+            {tr("Server belum terhubung.", "The server is not reachable.")}
           </Text>
           <InkPressable
             onPress={cekServer}
-            accessibilityLabel="Coba lagi cek server"
+            accessibilityLabel={tr("Coba lagi cek server", "Retry server check")}
             style={{
               minHeight: 44,
               paddingHorizontal: 16,
@@ -119,7 +121,7 @@ export default function MasukScreen() {
             }}
           >
             <Text style={{ color: palette.ink, fontFamily: font.bodyBold, fontSize: 14 }}>
-              Coba lagi
+              {tr("Coba lagi", "Try again")}
             </Text>
           </InkPressable>
         </View>
@@ -136,10 +138,10 @@ export default function MasukScreen() {
             marginTop: 4,
           }}
         >
-          Masuk
+          {tr("Masuk", "Sign in")}
         </Text>
         <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 16 }}>
-          Masuk untuk melanjutkan belajar
+          {tr("Masuk untuk melanjutkan belajar", "Sign in to continue learning")}
         </Text>
       </View>
 
@@ -153,7 +155,7 @@ export default function MasukScreen() {
           placeholder="nama@email.com"
         />
         <InkInput
-          label="Kata sandi"
+          label={tr("Kata sandi", "Password")}
           value={sandi}
           onChangeText={setSandi}
           secureTextEntry={!lihatSandi}
@@ -165,7 +167,7 @@ export default function MasukScreen() {
 
         <InkPressable
           onPress={() => router.push("/auth/forgot-password")}
-          accessibilityLabel="Lupa kata sandi"
+          accessibilityLabel={tr("Lupa kata sandi", "Forgot password")}
           style={{ alignSelf: "flex-end", minHeight: 44, justifyContent: "center" }}
         >
           <Text
@@ -176,7 +178,7 @@ export default function MasukScreen() {
               textDecorationLine: "underline",
             }}
           >
-            Lupa kata sandi?
+            {tr("Lupa kata sandi?", "Forgot password?")}
           </Text>
         </InkPressable>
       </View>
@@ -192,7 +194,7 @@ export default function MasukScreen() {
 
       <View style={{ flex: 1, minHeight: 40 }} />
 
-      <InkButton label="Masuk" onPress={submit} loading={sibuk} />
+      <InkButton label={tr("Masuk", "Sign in")} onPress={submit} loading={sibuk} />
       <View
         style={{
           flexDirection: "row",
@@ -203,11 +205,11 @@ export default function MasukScreen() {
         }}
       >
         <Text style={{ color: palette.ink, fontFamily: font.body, fontSize: 15 }}>
-          Belum punya akun?
+          {tr("Belum punya akun?", "No account yet?")}
         </Text>
         <InkPressable
           onPress={() => router.push("/auth/register")}
-          accessibilityLabel="Daftar akun baru"
+          accessibilityLabel={tr("Daftar akun baru", "Create a new account")}
           style={{ minHeight: 44, justifyContent: "center" }}
         >
           <Text
@@ -218,7 +220,7 @@ export default function MasukScreen() {
               textDecorationLine: "underline",
             }}
           >
-            Daftar
+            {tr("Daftar", "Sign up")}
           </Text>
         </InkPressable>
       </View>
