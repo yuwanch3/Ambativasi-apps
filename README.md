@@ -130,7 +130,7 @@ src/
 
 ### v1.2.5
 
-- **Tautan dukungan**: teks kecil "Dukung di Saweria ↗" di halaman Pengaturan, tepat di bawah versi aplikasi, mengikuti bahasa aplikasi (ID/EN) dan terbuka di browser.
+- **adjust**
 - Tidak ada perubahan fitur, tampilan, atau alur lain.
 
 ### v1.2.4
