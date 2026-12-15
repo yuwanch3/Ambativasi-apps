@@ -36,7 +36,7 @@ Ambativasi adalah aplikasi belajar interaktif untuk materi teknis dan keagamaan 
 | **Latihan dan Uji** | Latihan 10 soal dan uji 50 soal; uji terbuka setelah skor Latih minimal 75 |
 | **Tilawah** | Latihan melafalkan Juz Amma, koreksi per kata, pilih surah, dan pencatatan aktivitas |
 | **Papan Peringkat dan XP** | Kompetisi antar pengguna, level, dan streak harian |
-| **Tanya Amba** | Chat tanya-jawab materi dengan sumber dari katalog server |
+| **Tanya Amba** | Chat tanya-jawab materi dengan sumber dari katalog server; teks jawaban bisa dipilih dan tiap gelembung punya aksi salin, bagikan, dan hapus |
 | **Statistik** | Statistik per mata pelajaran, rincian subtopik, dan saran belajar dari server |
 | **Akun Aman** | Token di `expo-secure-store`, login dengan email **atau username**, daftar, lupa kata sandi, ubah email bertiket, ubah kata sandi |
 | **Pengingat Belajar** | Jadwal pengingat tujuh hari (satu jam per hari), izin notifikasi, uji notifikasi, dan info zona waktu HP |
@@ -127,6 +127,7 @@ src/
 - **Tombol "Tes notifikasi (5 detik)"** di layar Pengingat belajar untuk melihat langsung judul, isi, ikon, dan suara notifikasi. Layar itu juga menampilkan jumlah pengingat terjadwal dan zona waktu HP (mis. `WIB (GMT+7)`).
 - **Ikon notifikasi baru** berupa siluet putih transparan 96×96, plus izin `SCHEDULE_EXACT_ALARM` agar alarm lebih tepat waktu di Android 12+.
 - **Pembersihan suara**: `assets/sounds/click.mp3` yang tidak dipakai dihapus. Suara Tilawah (`button`, `success`, `error`) dan suara notifikasi (`ding`) tetap dipertahankan.
+- **Gelembung chat Tanya Amba bisa dipilih dan diberi aksi**: teks pesan (pengguna maupun Amba) kini bisa ditekan lama untuk memunculkan menu bawaan Android (pilih teks, salin, dan lainnya). Di bawah setiap gelembung ada maksimal tiga tombol ikon: **salin**, **bagikan**, dan **hapus** (dengan dialog konfirmasi). Dependency `expo-clipboard` ditambahkan untuk menyalin teks.
 
 ### v1.2.5
 

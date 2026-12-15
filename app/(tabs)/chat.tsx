@@ -1,58 +1,175 @@
+import * as Clipboard from "expo-clipboard";
 import type { Href } from "expo-router";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, ScrollView, Share, Text, TextInput, View } from "react-native";
+import Toast from "react-native-toast-message";
 
-import { Icon, InkPressable, InkShadow, Mascot, ScreenShell } from "../../components/ink";
+import {
+  Icon,
+  InkDialog,
+  InkPressable,
+  InkShadow,
+  Mascot,
+  ScreenShell,
+  type IconName,
+} from "../../components/ink";
 import { useChat } from "../../context/ChatContext";
 import { useLanguage } from "../../context/LanguageContext";
 import type { ChatContextInput, ChatMessage } from "../../src/service/chatService";
 import type { ChatSumber } from "../../src/services/progressApi";
 import { useInk } from "../../src/theme";
 
-function GelembungPengguna({ teks }: { teks: string }) {
-  const { palette, font } = useInk();
+/** Tombol ikon kecil di bawah gelembung chat (salin, bagikan, hapus). */
+function TombolAksi({
+  ikon,
+  label,
+  onPress,
+}: {
+  ikon: IconName;
+  label: string;
+  onPress: () => void;
+}) {
+  const { palette } = useInk();
+  return (
+    <InkPressable
+      onPress={onPress}
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+      style={{
+        width: 36,
+        height: 36,
+        minHeight: 36,
+        borderRadius: 999,
+        borderWidth: 1.5,
+        borderColor: palette.ink,
+        backgroundColor: palette.white,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+      pressedStyle={{ transform: [{ translateY: 1 }], opacity: 0.75 }}
+    >
+      <Icon name={ikon} size={16} />
+    </InkPressable>
+  );
+}
+
+/**
+ * Deretan aksi di bawah gelembung: maksimal tiga ikon
+ * (salin, bagikan, hapus bila pesan tersimpan).
+ */
+function BarisAksi({
+  teks,
+  onHapus,
+  rata,
+}: {
+  teks: string;
+  onHapus?: () => void;
+  rata: "kiri" | "kanan";
+}) {
+  const { tr } = useLanguage();
+
+  const salin = async () => {
+    try {
+      await Clipboard.setStringAsync(teks);
+      Toast.show({ type: "success", text1: tr("Teks disalin", "Text copied") });
+    } catch {
+      Toast.show({ type: "error", text1: tr("Gagal menyalin teks", "Could not copy text") });
+    }
+  };
+
+  const bagikan = async () => {
+    try {
+      await Share.share({ message: teks });
+    } catch {
+      // pengguna menutup dialog bagikan: abaikan
+    }
+  };
+
   return (
     <View
       style={{
-        alignSelf: "flex-end",
-        maxWidth: "86%",
-        backgroundColor: palette.mark,
-        borderWidth: 2,
-        borderColor: palette.ink,
-        borderRadius: 16,
-        borderBottomRightRadius: 4,
-        paddingHorizontal: 14,
-        paddingVertical: 12,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: rata === "kanan" ? "flex-end" : "flex-start",
+        gap: 8,
       }}
     >
-      <Text style={{ color: palette.ink, fontFamily: font.body, fontSize: 15, lineHeight: 22 }}>
-        {teks}
-      </Text>
+      <TombolAksi ikon="copy" label={tr("Salin teks", "Copy text")} onPress={salin} />
+      <TombolAksi ikon="share-2" label={tr("Bagikan teks", "Share text")} onPress={bagikan} />
+      {onHapus ? (
+        <TombolAksi ikon="trash-2" label={tr("Hapus pesan", "Delete message")} onPress={onHapus} />
+      ) : null}
     </View>
   );
 }
 
-function GelembungAmba({ teks }: { teks: string }) {
+function GelembungPengguna({ teks, onHapus }: { teks: string; onHapus?: () => void }) {
   const { palette, font } = useInk();
+  const { tr } = useLanguage();
   return (
-    <InkShadow offset={3} radius={16} style={{ alignSelf: "flex-start", maxWidth: "88%" }}>
+    <View style={{ alignSelf: "flex-end", alignItems: "flex-end", maxWidth: "86%", gap: 6 }}>
       <View
         style={{
-          backgroundColor: palette.white,
+          backgroundColor: palette.mark,
           borderWidth: 2,
           borderColor: palette.ink,
           borderRadius: 16,
-          borderBottomLeftRadius: 4,
+          borderBottomRightRadius: 4,
           paddingHorizontal: 14,
           paddingVertical: 12,
         }}
       >
-        <Text style={{ color: palette.ink, fontFamily: font.body, fontSize: 15, lineHeight: 23 }}>
+        <Text
+          selectable
+          selectionColor={palette.ink}
+          accessibilityHint={tr(
+            "Tekan lama untuk memilih dan menyalin teks",
+            "Long press to select and copy the text",
+          )}
+          style={{ color: palette.ink, fontFamily: font.body, fontSize: 15, lineHeight: 22 }}
+        >
           {teks}
         </Text>
       </View>
-    </InkShadow>
+      <BarisAksi teks={teks} onHapus={onHapus} rata="kanan" />
+    </View>
+  );
+}
+
+function GelembungAmba({ teks, onHapus }: { teks: string; onHapus?: () => void }) {
+  const { palette, font } = useInk();
+  const { tr } = useLanguage();
+  return (
+    <View style={{ alignSelf: "flex-start", alignItems: "flex-start", maxWidth: "88%", gap: 6 }}>
+      <InkShadow offset={3} radius={16}>
+        <View
+          style={{
+            backgroundColor: palette.white,
+            borderWidth: 2,
+            borderColor: palette.ink,
+            borderRadius: 16,
+            borderBottomLeftRadius: 4,
+            paddingHorizontal: 14,
+            paddingVertical: 12,
+          }}
+        >
+          <Text
+            selectable
+            selectionColor={palette.vermilion}
+            accessibilityHint={tr(
+              "Tekan lama untuk memilih dan menyalin teks",
+              "Long press to select and copy the text",
+            )}
+            style={{ color: palette.ink, fontFamily: font.body, fontSize: 15, lineHeight: 23 }}
+          >
+            {teks}
+          </Text>
+        </View>
+      </InkShadow>
+      <BarisAksi teks={teks} onHapus={onHapus} rata="kiri" />
+    </View>
   );
 }
 
@@ -137,8 +254,9 @@ export default function TanyaScreen() {
     fokus_id?: string;
     topic?: string;
   }>();
-  const { messages, isTyping, sendMessage } = useChat();
+  const { messages, isTyping, sendMessage, deleteMessage } = useChat();
   const [teks, setTeks] = useState("");
+  const [hapus, setHapus] = useState<ChatMessage | null>(null);
   const daftar = useRef<ScrollView | null>(null);
 
   const konteks = useMemo<ChatContextInput | undefined>(() => {
@@ -232,10 +350,10 @@ export default function TanyaScreen() {
           messages.map((pesan: ChatMessage, index) => (
             <View key={`${pesan.timestamp}-${index}`} style={{ gap: 0 }}>
               {pesan.role === "user" ? (
-                <GelembungPengguna teks={pesan.content} />
+                <GelembungPengguna teks={pesan.content} onHapus={() => setHapus(pesan)} />
               ) : (
                 <>
-                  <GelembungAmba teks={pesan.content} />
+                  <GelembungAmba teks={pesan.content} onHapus={() => setHapus(pesan)} />
                   <SumberJawaban sumber={pesan.sumber} />
                 </>
               )}
@@ -351,6 +469,22 @@ export default function TanyaScreen() {
           </InkShadow>
         </View>
       </View>
+
+      <InkDialog
+        visible={hapus !== null}
+        title={tr("Hapus pesan ini?", "Delete this message?")}
+        message={tr(
+          "Pesan akan dihapus dari riwayat Tanya Amba dan tidak bisa dikembalikan.",
+          "The message will be removed from your Ask Amba history and can't be restored.",
+        )}
+        confirmLabel={tr("Hapus", "Delete")}
+        cancelLabel={tr("Batal", "Cancel")}
+        onCancel={() => setHapus(null)}
+        onConfirm={() => {
+          if (hapus) void deleteMessage(hapus.timestamp);
+          setHapus(null);
+        }}
+      />
     </ScreenShell>
   );
 }

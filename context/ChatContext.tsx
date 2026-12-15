@@ -6,6 +6,7 @@ interface ChatContextType {
   messages: ChatMessage[];
   isTyping: boolean;
   sendMessage: (content: string, context?: ChatContextInput) => Promise<void>;
+  deleteMessage: (timestamp: number) => Promise<void>;
   clearHistory: () => Promise<void>;
   setContext: (subject?: string, topic?: string) => void;
   currentSubject?: string;
@@ -16,6 +17,7 @@ const ChatContext = createContext<ChatContextType>({
   messages: [],
   isTyping: false,
   sendMessage: async () => {},
+  deleteMessage: async () => {},
   clearHistory: async () => {},
   setContext: () => {},
 });
@@ -153,6 +155,15 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [messages, currentSubject, currentTopic]
   );
 
+  const deleteMessage = useCallback(
+    async (timestamp: number) => {
+      const sisa = messages.filter((pesan) => pesan.timestamp !== timestamp);
+      setMessages(sisa);
+      await saveHistory(sisa);
+    },
+    [messages],
+  );
+
   const clearHistory = async () => {
     setMessages([]);
     try {
@@ -170,7 +181,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <ChatContext.Provider
-      value={{ messages, isTyping, sendMessage, clearHistory, setContext, currentSubject, currentTopic }}
+      value={{ messages, isTyping, sendMessage, deleteMessage, clearHistory, setContext, currentSubject, currentTopic }}
     >
       {children}
     </ChatContext.Provider>
