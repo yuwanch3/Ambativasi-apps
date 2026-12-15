@@ -131,7 +131,10 @@ jobs:
           VERSION="${{ steps.version.outputs.version }}"
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release.apk "dist/Ambativasi-v${VERSION}.apk"
+          # Salinan bernama tetap untuk tautan stabil releases/latest/download/Ambativasi.apk
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/Ambativasi.apk"
           echo "APK: dist/Ambativasi-v${VERSION}.apk"
+          echo "APK stabil: dist/Ambativasi.apk"
 
       - name: Siapkan zip sumber
         shell: bash
@@ -157,5 +160,6 @@ jobs:
           generate_release_notes: false
           make_latest: true
           files: |
+            dist/Ambativasi.apk
             dist/Ambativasi-v${{ steps.version.outputs.version }}.apk
             dist/Ambativasi-v${{ steps.version.outputs.version }}-source.zip
