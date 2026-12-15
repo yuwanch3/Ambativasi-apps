@@ -19,22 +19,23 @@ export type LoginHasil = {
   message: string;
 };
 
-export async function masuk(email: string, password: string): Promise<LoginHasil> {
+export async function masuk(identifier: string, password: string): Promise<LoginHasil> {
   const response = await apiFetch(`${API_URL}/login.php`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    // "identifier" untuk API baru; "email" menjaga kompatibilitas server lama.
+    body: JSON.stringify({ identifier, email: identifier, password }),
   });
   const data = await bacaJson(response);
   if (!data.success) {
-    throw new Error(data.message || pesanAktif("Email atau kata sandi salah.", "Incorrect email or password."));
+    throw new Error(data.message || pesanAktif("Email/username atau kata sandi salah.", "Incorrect email/username or password."));
   }
   const user = data.user ?? {};
   return {
     user: {
       id: Number(user.id ?? 0),
       username: user.username || "",
-      email: user.email || email,
+      email: user.email || identifier,
       profile_image: user.profile_image ?? null,
     },
     token: user.auth_token ?? null,

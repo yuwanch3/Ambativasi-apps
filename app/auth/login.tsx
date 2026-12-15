@@ -24,7 +24,7 @@ export default function MasukScreen() {
   const { palette, font } = useInk();
   const { tr } = useLanguage();
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [identitas, setIdentitas] = useState("");
   const [sandi, setSandi] = useState("");
   const [lihatSandi, setLihatSandi] = useState(false);
   const [sibuk, setSibuk] = useState(false);
@@ -46,18 +46,14 @@ export default function MasukScreen() {
   }, [cekServer]);
 
   const submit = async () => {
-    if (!email.trim() || !sandi) {
-      setGalat(tr("Isi email dan kata sandi.", "Enter your email and password."));
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setGalat(tr("Format email tidak valid.", "Invalid email format."));
+    if (!identitas.trim() || !sandi) {
+      setGalat(tr("Isi email atau username dan kata sandi.", "Enter your email or username and password."));
       return;
     }
     setGalat(null);
     setSibuk(true);
     try {
-      const hasil = await masuk(email.trim(), sandi);
+      const hasil = await masuk(identitas.trim(), sandi);
       if (hasil.token) await setAuthToken(hasil.token);
       await saveSessionUser(hasil.user);
       gantiBersih(router, "/(tabs)");
@@ -147,12 +143,12 @@ export default function MasukScreen() {
 
       <View style={{ gap: 16 }}>
         <InkInput
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoComplete="email"
-          placeholder="nama@email.com"
+          label={tr("Email dan Username", "Email or Username")}
+          value={identitas}
+          onChangeText={setIdentitas}
+          keyboardType="default"
+          autoComplete="username"
+          placeholder={tr("nama@email.com atau username", "name@email.com or username")}
         />
         <InkInput
           label={tr("Kata sandi", "Password")}

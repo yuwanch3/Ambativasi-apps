@@ -27,7 +27,7 @@ type Props = {
   right?: React.ReactNode;
   onToggleSecure?: () => void;
   style?: StyleProp<ViewStyle>;
-  autoComplete?: "email" | "password" | "off" | "name";
+  autoComplete?: "email" | "password" | "off" | "name" | "username";
   onSubmitEditing?: () => void;
   returnKeyType?: "done" | "next" | "go" | "send";
 };
