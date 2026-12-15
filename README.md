@@ -80,7 +80,7 @@ Build APK hanya dilakukan lewat **GitHub Actions**, bukan di PC lokal:
 - Buka **Actions → Build Android APK → Run workflow**, atau
 - Dorong tag versi, misalnya `git tag v1.2.1 && git push origin v1.2.1`.
 
-Hasil build berupa `Ambativasi-v<versi>.apk`, `Ambativasi.apk` (nama tetap untuk tautan stabil), dan `Ambativasi-v<versi>-source.zip` yang diunggah ke GitHub Release.
+Hasil build berupa `Ambativasi-v<versi>.apk`, `Ambativasi.apk` (nama tetap untuk tautan stabil), dan `Ambativasi-v<versi>-source.zip` yang diunggah ke GitHub Release. Workflow juga memperbarui `release.json` di root repo (versi, ukuran, URL APK) sebagai cadangan metadata untuk landing page bila API GitHub kena batas laju.
 
 Workflow selalu membangun **APK release** yang berdiri sendiri (bundle JavaScript ikut di dalam APK), sehingga tidak butuh Metro atau Expo Go. Bila secrets keystore belum diisi, APK ditandatangani dengan debug keystore bawaan template Expo; isi secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, dan `ANDROID_KEY_PASSWORD` bila ingin tanda tangan rilis sendiri.
 

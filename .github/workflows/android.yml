@@ -163,3 +163,29 @@ jobs:
             dist/Ambativasi.apk
             dist/Ambativasi-v${{ steps.version.outputs.version }}.apk
             dist/Ambativasi-v${{ steps.version.outputs.version }}-source.zip
+
+      # Metadata ringan untuk landing page (cadangan bila API GitHub kena batas laju).
+      - name: Perbarui metadata rilis (release.json)
+        continue-on-error: true
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const v = process.env.VERSION;
+            const size = fs.statSync("dist/Ambativasi.apk").size;
+            const data = {
+              version: v,
+              size: size,
+              url: "https://github.com/yuwanch3/Ambativasi-apps/releases/download/v" + v + "/Ambativasi.apk",
+              published: new Date().toISOString(),
+              html_url: "https://github.com/yuwanch3/Ambativasi-apps/releases/tag/v" + v
+            };
+            fs.writeFileSync("release.json", JSON.stringify(data, null, 2) + "\n");
+          '
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release.json
+          git commit -m "chore: metadata rilis v$VERSION" || true
+          git push origin HEAD:main || true
