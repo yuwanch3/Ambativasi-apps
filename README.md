@@ -126,9 +126,8 @@ src/
 - **Umpan balik pada ikon chat**: setelah ditekan, ikon salin/bagikan berubah menjadi ceklis sesaat (dengan animasi dan getaran halus) lalu kembali normal; tombol hapus memberi animasi tekan.
 - **Soal campuran Arab lebih rapi**: pada soal Tajwid yang berisi Arab dan teks biasa, bagian Arab dirata-kan kanan (RTL) sedangkan teks biasa tetap di kiri.
 - **Ukuran dan pembersihan "Hapus cache" lebih akurat**: perhitungan menyusuri seluruh subfolder cache, dan pembersihan melanjutkan walau satu berkas gagal dihapus, sehingga angkanya mendekati pengaturan Android.
-- **Akses pengaturan notifikasi dari aplikasi**: tombol langsung ke pengaturan notifikasi Ambativasi, izin alarm tepat waktu (Android 12+), dan pengecualian optimasi baterai. Status channel notifikasi yang diblokir ikut ditampilkan, plus catatan Auto-start untuk Realme/Oppo/Vivo.
 - **Jadwal diverifikasi setelah disimpan**: aplikasi memeriksa bahwa jadwal benar-benar tersimpan di sistem dan menampilkan pesan bila gagal, bukan diam saja.
-- **Perbaikan kecil**: izin `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` ditambahkan untuk tombol optimasi baterai.
+- **Daftar hari dirapikan**: nama hari (Senin–Minggu) pada layar Pengingat belajar kini rata tengah sehingga semua sejajar.
 - **Layar Masuk dirapikan**: label kolom pertama kini "Email atau Username", dan pesan galat muncul tepat di bawah kolom kata sandi (tidak lagi berjarak jauh karena tautan "Lupa kata sandi?").
 
 ### v1.2.6

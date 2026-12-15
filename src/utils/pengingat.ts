@@ -1,7 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Constants from "expo-constants";
 import * as FileSystem from "expo-file-system/legacy";
-import * as IntentLauncher from "expo-intent-launcher";
 import * as Notifications from "expo-notifications";
 import { Linking, Platform } from "react-native";
 
@@ -131,66 +129,6 @@ export async function bukaPengaturanAplikasi(): Promise<void> {
     await Linking.openSettings();
   } catch (e) {
     console.log("Gagal membuka pengaturan aplikasi", e);
-  }
-}
-
-const PAKET_APLIKASI = Constants.expoConfig?.android?.package ?? "org.misa.ambativasi";
-
-async function bukaIntent(aksi: string, params?: IntentLauncher.IntentLauncherParams): Promise<void> {
-  if (Platform.OS !== "android") return;
-  try {
-    await IntentLauncher.startActivityAsync(aksi, params);
-  } catch (e) {
-    console.log(`Gagal membuka pengaturan ${aksi}`, e);
-    await bukaPengaturanAplikasi();
-  }
-}
-
-/** Pengaturan notifikasi khusus aplikasi ini. */
-export async function bukaPengaturanNotifikasiAplikasi(): Promise<void> {
-  await bukaIntent("android.settings.APP_NOTIFICATION_SETTINGS", {
-    extra: {
-      "android.provider.extra.APP_PACKAGE": PAKET_APLIKASI,
-      app_package: PAKET_APLIKASI,
-    },
-  });
-}
-
-/** Izin "alarm & pengingat" (Android 12+); tanpa ini alarm bisa tertunda. */
-export async function bukaPengaturanAlarmTepat(): Promise<void> {
-  await bukaIntent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", {
-    data: `package:${PAKET_APLIKASI}`,
-  });
-}
-
-/** Minta pengecualian optimasi baterai agar alarm tidak dimatikan sistem. */
-export async function mintaAbaikanOptimasiBaterai(): Promise<void> {
-  await bukaIntent("android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", {
-    data: `package:${PAKET_APLIKASI}`,
-  });
-}
-
-/**
- * Status channel notifikasi: "diblokir" bila pengguna mematikan notifikasi
- * aplikasi (importance NONE) walau izin sistem masih terlihat diberikan.
- */
-export async function statusChannelNotifikasi(): Promise<"ok" | "diblokir" | "belum-ada"> {
-  if (Platform.OS !== "android") return "ok";
-  try {
-    const channel = await Notifications.getNotificationChannelAsync(CHANNEL_ID);
-    if (!channel) return "belum-ada";
-    return channel.importance === Notifications.AndroidImportance.NONE ? "diblokir" : "ok";
-  } catch {
-    return "belum-ada";
-  }
-}
-
-/** Buat channel Android tanpa meminta izin (aman dipanggil dari layar). */
-export async function siapkanChannelNotifikasi(): Promise<void> {
-  try {
-    await siapkanChannel();
-  } catch (e) {
-    console.log("Gagal menyiapkan channel notifikasi", e);
   }
 }
 

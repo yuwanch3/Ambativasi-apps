@@ -14,7 +14,7 @@
     },
     "android": {
       "versionCode": 10207,
-      "permissions": ["SCHEDULE_EXACT_ALARM", "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"],
+      "permissions": ["SCHEDULE_EXACT_ALARM"],
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
