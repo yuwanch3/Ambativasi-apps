@@ -1,4 +1,5 @@
 import Constants from "expo-constants";
+import * as Linking from "expo-linking";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { Text, View } from "react-native";
@@ -25,6 +26,8 @@ import {
   syncNotifikasi,
   type HariPengingat,
 } from "../../src/utils/pengingat";
+
+const SAWERIA_URL = "https://saweria.co/yuwanche";
 
 export default function PengaturanScreen() {
   const { palette, font, themeMode } = useInk();
@@ -201,6 +204,25 @@ export default function PengaturanScreen() {
       >
         Ambativasi v{versi}
       </Text>
+
+      <InkPressable
+        onPress={() => Linking.openURL(SAWERIA_URL)}
+        accessibilityRole="link"
+        accessibilityLabel={tr("Dukung di Saweria", "Support on Saweria")}
+        style={{ alignSelf: "center", paddingHorizontal: 16 }}
+        pressedStyle={{ opacity: 0.55 }}
+      >
+        <Text
+          style={{
+            color: palette.mute,
+            fontFamily: font.body,
+            fontSize: 12,
+            textAlign: "center",
+          }}
+        >
+          {tr("Dukung di Saweria ↗", "Support on Saweria ↗")}
+        </Text>
+      </InkPressable>
 
       <InkDialog
         visible={dialogCache}
