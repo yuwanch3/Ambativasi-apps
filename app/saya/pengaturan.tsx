@@ -2,7 +2,7 @@ import Constants from "expo-constants";
 import * as Linking from "expo-linking";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { Alert, Text, View } from "react-native";
 
 import {
   Icon,
@@ -69,7 +69,27 @@ export default function PengaturanScreen() {
 
   const ubahPengingat = async (aktif: boolean) => {
     setPengingatAktif(aktif);
-    if (aktif) await siapkanNotifikasi();
+    if (aktif) {
+      const diizinkan = await siapkanNotifikasi();
+      if (!diizinkan) {
+        Alert.alert(
+          tr("Izin notifikasi belum aktif", "Notification permission is off"),
+          tr(
+            "Aktifkan notifikasi untuk Ambativasi di pengaturan Android agar pengingat bisa muncul.",
+            "Allow notifications for Ambativasi in Android settings so reminders can appear.",
+          ),
+          [
+            { text: tr("Nanti", "Later"), style: "cancel" },
+            {
+              text: tr("Buka pengaturan", "Open settings"),
+              onPress: () => {
+                void Linking.openSettings();
+              },
+            },
+          ],
+        );
+      }
+    }
     await simpanMaster(aktif);
     await syncNotifikasi(daftarPengingat, aktif, language);
   };

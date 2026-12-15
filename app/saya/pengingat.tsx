@@ -15,13 +15,19 @@ import {
 import { useLanguage } from "../../context/LanguageContext";
 import { useInk } from "../../src/theme";
 import {
+  bukaPengaturanAplikasi,
   formatJam,
+  jumlahJadwalNotifikasi,
+  kirimNotifikasiTes,
+  labelZonaWaktu,
   muatPengingat,
   siapkanNotifikasi,
   simpanDaftar,
   simpanMaster,
+  statusIzinNotifikasi,
   syncNotifikasi,
   type HariPengingat,
+  type IzinNotifikasi,
 } from "../../src/utils/pengingat";
 import { namaHari } from "../../src/utils/teks";
 
@@ -35,6 +41,16 @@ export default function PengingatScreen() {
   const [jam, setJam] = useState("19");
   const [menit, setMenit] = useState("00");
   const [galat, setGalat] = useState<string | null>(null);
+  const [izin, setIzin] = useState<IzinNotifikasi>("undetermined");
+  const [jumlahJadwal, setJumlahJadwal] = useState(0);
+  const [tesSibuk, setTesSibuk] = useState(false);
+  const [pesanTes, setPesanTes] = useState<{ teks: string; galat: boolean } | null>(null);
+  const zonaWaktu = labelZonaWaktu();
+
+  const segarkanStatus = useCallback(async () => {
+    setIzin(await statusIzinNotifikasi());
+    setJumlahJadwal(await jumlahJadwalNotifikasi());
+  }, []);
 
   const muat = useCallback(async () => {
     const hasil = await muatPengingat();
@@ -45,13 +61,15 @@ export default function PengingatScreen() {
   useFocusEffect(
     useCallback(() => {
       muat();
-    }, [muat]),
+      segarkanStatus();
+    }, [muat, segarkanStatus]),
   );
 
   const simpan = async (baru: HariPengingat[], masterAktif = aktif) => {
     setDaftar(baru);
     await simpanDaftar(baru);
     await syncNotifikasi(baru, masterAktif, language);
+    await segarkanStatus();
   };
 
   const ubahMaster = async (nilai: boolean) => {
@@ -60,6 +78,63 @@ export default function PengingatScreen() {
     if (nilai) await siapkanNotifikasi();
     await simpanMaster(nilai);
     await syncNotifikasi(daftar, nilai, language);
+    await segarkanStatus();
+  };
+
+  const izinkan = async () => {
+    const diizinkan = await siapkanNotifikasi();
+    if (diizinkan) {
+      await syncNotifikasi(daftar, aktif, language);
+      setPesanTes({
+        teks: tr(
+          "Izin notifikasi aktif. Pengingat sudah dijadwalkan.",
+          "Notification permission is on. Reminders have been scheduled.",
+        ),
+        galat: false,
+      });
+    } else {
+      setPesanTes({
+        teks: tr(
+          "Izin ditolak. Buka pengaturan Android untuk mengizinkan notifikasi.",
+          "Permission denied. Open Android settings to allow notifications.",
+        ),
+        galat: true,
+      });
+    }
+    await segarkanStatus();
+  };
+
+  const tes = async () => {
+    setTesSibuk(true);
+    setPesanTes(null);
+    try {
+      const hasil = await kirimNotifikasiTes(language);
+      setPesanTes(
+        hasil === "terkirim"
+          ? {
+              teks: tr(
+                "Notifikasi tes dikirim. Tunggu sekitar 5 detik.",
+                "Test notification sent. Wait about 5 seconds.",
+              ),
+              galat: false,
+            }
+          : {
+              teks: tr(
+                "Izin notifikasi belum aktif. Aktifkan dulu di atas.",
+                "Notification permission is off. Enable it above first.",
+              ),
+              galat: true,
+            },
+      );
+    } catch {
+      setPesanTes({
+        teks: tr("Gagal mengirim notifikasi tes.", "Could not send the test notification."),
+        galat: true,
+      });
+    } finally {
+      setTesSibuk(false);
+      await segarkanStatus();
+    }
   };
 
   const ubahHari = async (hari: number, nilai: boolean) => {
@@ -93,6 +168,7 @@ export default function PengingatScreen() {
       setGalat(tr("Menit harus 00-59.", "Minute must be 00-59."));
       return;
     }
+    await siapkanNotifikasi();
     await simpan(
       daftar.map((item) =>
         item.hari === editHari ? { ...item, hour: h, minute: m, aktif: true } : item,
@@ -104,6 +180,29 @@ export default function PengingatScreen() {
 
   const selesai = () =>
     router.canGoBack() ? router.back() : router.replace("/saya/pengaturan");
+
+  const judulIzin =
+    izin === "granted"
+      ? tr("Izin notifikasi aktif", "Notification permission is on")
+      : izin === "denied"
+        ? tr("Izin notifikasi diblokir", "Notification permission is blocked")
+        : tr("Izin notifikasi belum aktif", "Notification permission is off");
+
+  const subIzin =
+    izin === "granted"
+      ? tr(
+          `${jumlahJadwal} pengingat terjadwal.`,
+          `${jumlahJadwal} reminders scheduled.`,
+        )
+      : izin === "denied"
+        ? tr(
+            "Buka pengaturan Android, izinkan notifikasi, dan matikan pembatas baterai untuk Ambativasi.",
+            "Open Android settings, allow notifications, and disable battery limits for Ambativasi.",
+          )
+        : tr(
+            "Aktifkan izin agar pengingat muncul walau aplikasi ditutup.",
+            "Allow notifications so reminders appear even when the app is closed.",
+          );
 
   return (
     <ScreenShell
@@ -138,6 +237,64 @@ export default function PengingatScreen() {
           />
         </View>
       </InkShadow>
+
+      <InkCard style={{ marginTop: 16 }} contentStyle={{ padding: 16, gap: 12 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Icon
+            name={izin === "granted" ? "bell" : "bell-off"}
+            size={20}
+            color={izin === "granted" ? palette.ink : palette.vermilion}
+          />
+          <Text style={{ flex: 1, color: palette.ink, fontFamily: font.bodyBold, fontSize: 16 }}>
+            {judulIzin}
+          </Text>
+        </View>
+        <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 13 }}>{subIzin}</Text>
+
+        {izin !== "granted" ? (
+          <InkButton
+            label={
+              izin === "denied"
+                ? tr("Buka pengaturan notifikasi", "Open notification settings")
+                : tr("Izinkan notifikasi", "Allow notifications")
+            }
+            variant="mark"
+            small
+            onPress={izin === "denied" ? bukaPengaturanAplikasi : izinkan}
+          />
+        ) : null}
+
+        <InkButton
+          label={tr("Tes notifikasi (5 detik)", "Test notification (5 seconds)")}
+          variant="secondary"
+          small
+          loading={tesSibuk}
+          onPress={tes}
+        />
+
+        {pesanTes ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Icon
+              name={pesanTes.galat ? "alert-circle" : "check-circle"}
+              size={16}
+              color={pesanTes.galat ? palette.vermilion : palette.ink}
+            />
+            <Text style={{ flex: 1, color: palette.ink, fontFamily: font.body, fontSize: 13 }}>
+              {pesanTes.teks}
+            </Text>
+          </View>
+        ) : null}
+
+        {zonaWaktu ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Icon name="clock" size={16} color={palette.mute} />
+            <Text style={{ flex: 1, color: palette.mute, fontFamily: font.body, fontSize: 13 }}>
+              {tr("Jam mengikuti zona waktu HP: ", "Times follow your phone time zone: ")}
+              {zonaWaktu}
+            </Text>
+          </View>
+        ) : null}
+      </InkCard>
 
       <View style={{ opacity: aktif ? 1 : 0.55, marginTop: 16 }}>
         <InkCard contentStyle={{ padding: 0 }}>

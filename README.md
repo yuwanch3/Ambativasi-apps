@@ -2,7 +2,7 @@
 
 **Ambativasi** adalah aplikasi mobile belajar yang menggabungkan **materi pembelajaran**, **latihan soal (ujian)**, dan **latihan membaca Al-Qur'an berbasis suara** dalam satu platform. Dibangun dengan **React Native (Expo SDK 54)** dan memanfaatkan **backend API + database terpusat** sehingga progres belajar tersinkron di semua perangkat. Tampilan memakai sistem desain **Tinta** dengan mode terang dan gelap.
 
-> **Versi saat ini:** 1.2.4 · Package: `org.misa.ambativasi`
+> **Versi saat ini:** 1.2.6 · Package: `org.misa.ambativasi`
 
 ---
 
@@ -38,8 +38,8 @@ Ambativasi adalah aplikasi belajar interaktif untuk materi teknis dan keagamaan 
 | **Papan Peringkat dan XP** | Kompetisi antar pengguna, level, dan streak harian |
 | **Tanya Amba** | Chat tanya-jawab materi dengan sumber dari katalog server |
 | **Statistik** | Statistik per mata pelajaran, rincian subtopik, dan saran belajar dari server |
-| **Akun Aman** | Token di `expo-secure-store`, login, daftar, lupa kata sandi, ubah email bertiket, ubah kata sandi |
-| **Pengingat Belajar** | Jadwal pengingat tujuh hari (satu jam per hari) |
+| **Akun Aman** | Token di `expo-secure-store`, login dengan email **atau username**, daftar, lupa kata sandi, ubah email bertiket, ubah kata sandi |
+| **Pengingat Belajar** | Jadwal pengingat tujuh hari (satu jam per hari), izin notifikasi, uji notifikasi, dan info zona waktu HP |
 | **Bagikan Progres** | Kartu progres Tinta yang bisa dibagikan |
 | **Multi Bahasa** | Indonesia dan English |
 | **Tema** | Mode terang dan gelap |
@@ -80,7 +80,7 @@ Build APK hanya dilakukan lewat **GitHub Actions**, bukan di PC lokal:
 - Buka **Actions → Build Android APK → Run workflow**, atau
 - Dorong tag versi, misalnya `git tag v1.2.1 && git push origin v1.2.1`.
 
-Hasil build berupa `Ambativasi-v<versi>.apk` dan `Ambativasi-v<versi>-source.zip` yang diunggah ke GitHub Release.
+Hasil build berupa `Ambativasi-v<versi>.apk`, `Ambativasi.apk` (nama tetap untuk tautan stabil), dan `Ambativasi-v<versi>-source.zip` yang diunggah ke GitHub Release.
 
 Workflow selalu membangun **APK release** yang berdiri sendiri (bundle JavaScript ikut di dalam APK), sehingga tidak butuh Metro atau Expo Go. Bila secrets keystore belum diisi, APK ditandatangani dengan debug keystore bawaan template Expo; isi secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, dan `ANDROID_KEY_PASSWORD` bila ingin tanda tangan rilis sendiri.
 
@@ -120,7 +120,20 @@ src/
 
 ## Changelog
 
-### v1.2.4 (terbaru)
+### v1.2.6 (terbaru)
+
+- **Masuk dengan email atau username**: kolom pertama di layar Masuk menerima keduanya (label "Email dan Username"), sehingga pengguna tidak perlu mengingat email yang dipakai saat mendaftar. Pesan galat membedakan "Password salah" dan "Email atau username tidak terdaftar". Server `login.php` menerima `identifier` sekaligus tetap kompatibel dengan payload `email` versi lama.
+- **Notifikasi pengingat diperbaiki**: handler notifikasi dipasang agar pengingat tetap tampil (dengan suara `ding`) walau aplikasi sedang dibuka; izin notifikasi diminta dan statusnya ditampilkan; channel Android dibuat ulang (`v6`) supaya pengaturan suara benar; jadwal disinkronkan ulang saat aplikasi dibuka tanpa dialog izin.
+- **Tombol "Tes notifikasi (5 detik)"** di layar Pengingat belajar untuk melihat langsung judul, isi, ikon, dan suara notifikasi. Layar itu juga menampilkan jumlah pengingat terjadwal dan zona waktu HP (mis. `WIB (GMT+7)`).
+- **Ikon notifikasi baru** berupa siluet putih transparan 96×96, plus izin `SCHEDULE_EXACT_ALARM` agar alarm lebih tepat waktu di Android 12+.
+- **Pembersihan suara**: `assets/sounds/click.mp3` yang tidak dipakai dihapus. Suara Tilawah (`button`, `success`, `error`) dan suara notifikasi (`ding`) tetap dipertahankan.
+
+### v1.2.5
+
+- **Tautan dukungan**: teks kecil "Dukung di Saweria ↗" di halaman Pengaturan, tepat di bawah versi aplikasi, mengikuti bahasa aplikasi (ID/EN) dan terbuka di browser.
+- Tidak ada perubahan fitur, tampilan, atau alur lain.
+
+### v1.2.4
 
 - **Lokalisasi penuh Indonesia / English**: seluruh layar, ringkasan materi, dokumen hukum (privasi & syarat), FAQ, dialog, toast, pesan error layanan, dan label aksesibilitas kini tersedia dalam dua bahasa. Nama mapel/seri/hari/tanggal, format angka, serta saran statistik dari server juga mengikuti bahasa aktif.
 - **Mode gelap nyaman**: palet charcoal hangat (`#151419` / `#201F26` / teks `#E6E0D4`) menggantikan hitam pekat. Shadow, stamp, overlay, dan kartu ikut menyesuaikan. Tombol kirim chat kini kuning terang `#FFC94A` dengan teks gelap di semua tema.

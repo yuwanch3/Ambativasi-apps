@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Notifications from "expo-notifications";
-import { Platform } from "react-native";
+import { Linking, Platform } from "react-native";
 
 /**
  * Logika pengingat belajar per hari dan pembersihan cache.
@@ -11,7 +11,10 @@ import { Platform } from "react-native";
 
 export const REMINDER_MASTER_KEY = "setting_reminder";
 export const REMINDER_DAYS_KEY = "setting_reminder_days";
-export const CHANNEL_ID = "study-reminder-channel-v5";
+export const CHANNEL_ID = "study-reminder-channel-v6";
+
+/** Channel lama dihapus supaya pengaturan suara baru dibuat ulang. */
+const CHANNEL_LAMA = ["study-reminder-channel-v4", "study-reminder-channel-v5"];
 
 /** Indeks 0 = Senin ... 6 = Minggu, mengikuti urutan tampilan layar. */
 export type HariPengingat = {
@@ -20,6 +23,8 @@ export type HariPengingat = {
   hour: number;
   minute: number;
 };
+
+export type IzinNotifikasi = "granted" | "undetermined" | "denied";
 
 export const NAMA_HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
@@ -31,31 +36,130 @@ export const PENGINGAT_AWAL: HariPengingat[] = NAMA_HARI.map((_, hari) => ({
   minute: 0,
 }));
 
-export async function siapkanNotifikasi(): Promise<void> {
+const ZONA_INDONESIA: Record<string, string> = {
+  "Asia/Jakarta": "WIB",
+  "Asia/Pontianak": "WIB",
+  "Asia/Makassar": "WITA",
+  "Asia/Jayapura": "WIT",
+};
+
+let handlerTerpasang = false;
+
+/**
+ * Tanpa handler ini expo-notifications membuang notifikasi yang tiba saat
+ * aplikasi sedang terbuka (perilaku bawaan: tidak ditampilkan).
+ */
+export function pasangHandlerNotifikasi(): void {
+  if (handlerTerpasang) return;
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+      priority: Notifications.AndroidNotificationPriority.HIGH,
+    }),
+  });
+  handlerTerpasang = true;
+}
+
+async function siapkanChannel(): Promise<void> {
+  if (Platform.OS !== "android") return;
+
+  for (const id of CHANNEL_LAMA) {
+    try {
+      await Notifications.deleteNotificationChannelAsync(id);
+    } catch {
+      // channel lama tidak ada: abaikan
+    }
+  }
+
+  await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+    name: "Pengingat Belajar",
+    importance: Notifications.AndroidImportance.MAX,
+    sound: "ding",
+    vibrationPattern: [0, 250, 250, 250],
+    lightColor: "#EC4A2F",
+    enableLights: true,
+    enableVibrate: true,
+  });
+}
+
+async function mintaIzin(): Promise<boolean> {
+  const izin = await Notifications.getPermissionsAsync();
+  if (izin.granted) return true;
+  if (!izin.canAskAgain) return false;
+  const hasil = await Notifications.requestPermissionsAsync();
+  return hasil.granted;
+}
+
+/** Siapkan channel Android lalu minta izin. Mengembalikan status izin. */
+export async function siapkanNotifikasi(): Promise<boolean> {
   try {
-    if (Platform.OS === "android") {
-      try {
-        await Notifications.deleteNotificationChannelAsync("study-reminder-channel-v4");
-      } catch {
-        // channel lama tidak ada: abaikan
-      }
-
-      await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-        name: "Pengingat Belajar",
-        importance: Notifications.AndroidImportance.MAX,
-        sound: "ding",
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: "#16A34A",
-      });
-    }
-
-    const { status } = await Notifications.getPermissionsAsync();
-    if (status !== "granted") {
-      await Notifications.requestPermissionsAsync();
-    }
+    await siapkanChannel();
+    return await mintaIzin();
   } catch (e) {
     console.log("Gagal meminta izin notifikasi / mendaftarkan channel", e);
+    return false;
   }
+}
+
+export async function statusIzinNotifikasi(): Promise<IzinNotifikasi> {
+  try {
+    const izin = await Notifications.getPermissionsAsync();
+    if (izin.granted) return "granted";
+    return izin.canAskAgain ? "undetermined" : "denied";
+  } catch {
+    return "denied";
+  }
+}
+
+export async function jumlahJadwalNotifikasi(): Promise<number> {
+  try {
+    const jadwal = await Notifications.getAllScheduledNotificationsAsync();
+    return jadwal.length;
+  } catch {
+    return 0;
+  }
+}
+
+/** Buka pengaturan aplikasi (izin notifikasi, pembatas baterai, dll). */
+export async function bukaPengaturanAplikasi(): Promise<void> {
+  try {
+    await Linking.openSettings();
+  } catch (e) {
+    console.log("Gagal membuka pengaturan aplikasi", e);
+  }
+}
+
+/** Label zona waktu perangkat, mis. "WIB (GMT+7)". */
+export function labelZonaWaktu(): string {
+  try {
+    const zona = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const nama = ZONA_INDONESIA[zona] ?? zona;
+    const offset = -new Date().getTimezoneOffset();
+    const tanda = offset >= 0 ? "+" : "-";
+    const abs = Math.abs(offset);
+    const jam = Math.floor(abs / 60);
+    const menit = abs % 60;
+    const gmt = `GMT${tanda}${jam}${menit ? ":" + String(menit).padStart(2, "0") : ""}`;
+    return nama ? `${nama} (${gmt})` : gmt;
+  } catch {
+    return "";
+  }
+}
+
+function kontenNotifikasi(bahasa: "id" | "en"): Notifications.NotificationContentInput {
+  return {
+    title: bahasa === "id" ? "Waktunya belajar" : "Time to study",
+    body:
+      bahasa === "id"
+        ? "Yuk luangkan waktu sebentar untuk belajar hari ini."
+        : "Let's take a moment to study today.",
+    sound: "ding",
+    color: "#EC4A2F",
+    priority: Notifications.AndroidNotificationPriority.MAX,
+  };
 }
 
 /** Ambil jam dari model lama (daftar jam harian) sebagai bahan migrasi. */
@@ -117,38 +221,79 @@ export async function muatPengingat(): Promise<{
 /**
  * Jadwalkan notifikasi mingguan untuk tiap hari yang aktif.
  * `weekday` expo-notifications: 1 = Minggu ... 7 = Sabtu.
+ * Jam mengikuti zona waktu perangkat (bukan zona tetap di kode).
  */
 export async function syncNotifikasi(
   daftar: HariPengingat[],
   aktif: boolean,
   bahasa: "id" | "en",
-): Promise<void> {
+): Promise<boolean> {
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
-    if (!aktif) return;
+    if (!aktif) return true;
+
+    await siapkanChannel();
+    let semuaBerhasil = true;
 
     for (const item of daftar) {
       if (!item.aktif) continue;
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: bahasa === "id" ? "Waktunya belajar" : "Time to study",
-          body:
-            bahasa === "id"
-              ? "Yuk luangkan waktu sebentar untuk belajar hari ini."
-              : "Let's take a moment to study today.",
-          sound: "ding",
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
-          weekday: item.hari === 6 ? 1 : item.hari + 2,
-          hour: item.hour,
-          minute: item.minute,
-          channelId: CHANNEL_ID,
-        },
-      });
+      try {
+        await Notifications.scheduleNotificationAsync({
+          content: kontenNotifikasi(bahasa),
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+            weekday: item.hari === 6 ? 1 : item.hari + 2,
+            hour: item.hour,
+            minute: item.minute,
+            channelId: CHANNEL_ID,
+          },
+        });
+      } catch (err) {
+        semuaBerhasil = false;
+        console.log(`Gagal menjadwalkan pengingat hari ke-${item.hari}`, err);
+      }
     }
+    return semuaBerhasil;
   } catch (err) {
     console.log("Gagal menjadwalkan notifikasi sistem", err);
+    return false;
+  }
+}
+
+/** Kirim notifikasi percobaan beberapa detik lagi (untuk memeriksa tampilan/suara). */
+export async function kirimNotifikasiTes(
+  bahasa: "id" | "en",
+  detik = 5,
+): Promise<"terkirim" | "izin-ditolak"> {
+  await siapkanChannel();
+  const diizinkan = await mintaIzin();
+  if (!diizinkan) return "izin-ditolak";
+
+  await Notifications.scheduleNotificationAsync({
+    content: kontenNotifikasi(bahasa),
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: Math.max(1, detik),
+      channelId: CHANNEL_ID,
+    },
+  });
+  return "terkirim";
+}
+
+/**
+ * Saat aplikasi dibuka: pastikan jadwal tersimpan tetap ada, tanpa memunculkan
+ * dialog izin. Hanya berjalan bila izin notifikasi sudah diberikan.
+ */
+export async function sinkronkanPengingatTersimpan(bahasa: "id" | "en"): Promise<void> {
+  try {
+    const izin = await Notifications.getPermissionsAsync();
+    if (!izin.granted) return;
+    const { aktif, daftar } = await muatPengingat();
+    if (!aktif) return;
+    await siapkanChannel();
+    await syncNotifikasi(daftar, true, bahasa);
+  } catch (e) {
+    console.log("Gagal menyinkronkan pengingat tersimpan", e);
   }
 }
 

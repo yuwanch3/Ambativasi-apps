@@ -14,6 +14,7 @@
     },
     "android": {
       "versionCode": 10206,
+      "permissions": ["SCHEDULE_EXACT_ALARM"],
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -42,7 +43,8 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/iconkeren-siluet-nobg.png",
+          "icon": "./assets/images/notif-icon.png",
+          "color": "#EC4A2F",
           "sounds": ["./assets/sounds/ding.mp3"]
         }
       ]

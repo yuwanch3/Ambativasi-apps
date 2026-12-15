@@ -1,7 +1,10 @@
 ## Ambativasi v1.2.6
 
-- **Masuk dengan username**: kolom pertama di halaman Masuk sekarang menerima email **atau** username, dengan label "Email dan Username". Tidak perlu lagi mengingat email yang dipakai saat mendaftar.
-- **Pesan galat lebih jelas**: "Password salah!" dan "Email atau username tidak terdaftar!" dibedakan.
+- **Masuk dengan email atau username**: kolom pertama di layar Masuk sekarang menerima keduanya, dengan label "Email dan Username". Pesan galat membedakan "Password salah" dan "Email atau username tidak terdaftar".
+- **Notifikasi pengingat lebih andal**: notifikasi tetap tampil walau aplikasi sedang dibuka, izin notifikasi diminta dan statusnya terlihat di layar Pengingat belajar, channel suara `ding` dibuat ulang, dan jadwal disinkronkan otomatis saat aplikasi dibuka.
+- **Tombol "Tes notifikasi (5 detik)"**: melihat langsung judul, isi, ikon, dan suara notifikasi. Layar Pengingat belajar juga menampilkan jumlah pengingat terjadwal serta zona waktu HP (mis. `WIB (GMT+7)`).
+- **Ikon notifikasi baru** (siluet putih transparan) dan izin alarm tepat waktu untuk Android 12+.
+- **Suara**: `click.mp3` yang tidak terpakai dihapus; suara Tilawah dan suara notifikasi `ding` tetap ada.
 - Tidak ada perubahan fitur, tampilan, atau alur lain.
 
 APK dan source ZIP tersedia di bawah. Pasang versi ini menimpa 1.2.5.

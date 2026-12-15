@@ -19,6 +19,10 @@ import { clearSessionUser, getSessionUser } from "../src/services/sessionStore";
 import { migrateLegacyToken } from "../src/services/tokenStorage";
 import { useSession } from "../src/hooks/useSession";
 import { keLogin } from "../src/utils/navigasi";
+import {
+  pasangHandlerNotifikasi,
+  sinkronkanPengingatTersimpan,
+} from "../src/utils/pengingat";
 import ErrorBoundary from "../components/ErrorBoundary";
 
 // --- IMPORT TEMA GLOBAL & CONTEXT ---
@@ -28,7 +32,7 @@ import {
 } from "../context/ThemeContext";
 
 // IMPORT CONTEXT BAHASA GLOBAL
-import { LanguageProvider } from "../context/LanguageContext";
+import { LanguageProvider, useLanguage } from "../context/LanguageContext";
 
 // IMPORT CONTEXT CHAT AI
 import { ChatProvider } from "../context/ChatContext";
@@ -90,8 +94,16 @@ function RootLayoutNav() {
   const router = useRouter();
   const segments = useSegments();
   const { user, loading: sesiMemuat } = useSession();
+  const { language } = useLanguage();
   const loggingOut = useRef(false);
   const diAuth = segments[0] === "auth";
+
+  // Notifikasi: pasang handler agar tetap tampil saat app terbuka, lalu
+  // pastikan jadwal pengingat tersimpan masih ada (tanpa dialog izin).
+  useEffect(() => {
+    pasangHandlerNotifikasi();
+    void sinkronkanPengingatTersimpan(language);
+  }, [language]);
 
   // 401 dari apiClient: bersihkan sesi lalu kembali ke layar Masuk.
   useEffect(() => {
