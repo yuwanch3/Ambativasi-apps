@@ -129,6 +129,7 @@ src/
 - **Akses pengaturan notifikasi dari aplikasi**: tombol langsung ke pengaturan notifikasi Ambativasi, izin alarm tepat waktu (Android 12+), dan pengecualian optimasi baterai. Status channel notifikasi yang diblokir ikut ditampilkan, plus catatan Auto-start untuk Realme/Oppo/Vivo.
 - **Jadwal diverifikasi setelah disimpan**: aplikasi memeriksa bahwa jadwal benar-benar tersimpan di sistem dan menampilkan pesan bila gagal, bukan diam saja.
 - **Perbaikan kecil**: izin `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` ditambahkan untuk tombol optimasi baterai.
+- **Layar Masuk dirapikan**: label kolom pertama kini "Email atau Username", dan pesan galat muncul tepat di bawah kolom kata sandi (tidak lagi berjarak jauh karena tautan "Lupa kata sandi?").
 
 ### v1.2.6
 

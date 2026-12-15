@@ -7,6 +7,7 @@
 - **Pengaturan notifikasi bisa dibuka dari aplikasi**: pengaturan notifikasi Ambativasi, izin alarm tepat waktu, dan pengecualian optimasi baterai. Channel notifikasi yang diblokir juga ditampilkan.
 - **Jadwal pengingat diverifikasi**: bila sistem gagal menyimpan jadwal, aplikasi memberi pesan yang jelas.
 - **Catatan Realme/Oppo/Vivo**: aktifkan Auto-start dan izinkan aktivitas latar belakang untuk Ambativasi agar pengingat tidak dihentikan sistem.
+- **Layar Masuk dirapikan**: label kolom pertama menjadi "Email atau Username" dan pesan galat tampil tepat di bawah kolom kata sandi.
 
 Untuk mencoba notifikasi: buka **Pengaturan → Pengingat belajar**, lalu tekan **Tes notifikasi (5 detik)**. Jika belum muncul, buka tombol pengaturan notifikasi di layar yang sama dan pastikan notifikasi serta alarm tepat waktu diizinkan.
 

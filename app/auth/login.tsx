@@ -143,7 +143,7 @@ export default function MasukScreen() {
 
       <View style={{ gap: 16 }}>
         <InkInput
-          label={tr("Email dan Username", "Email or Username")}
+          label={tr("Email atau Username", "Email or Username")}
           value={identitas}
           onChangeText={setIdentitas}
           keyboardType="default"
@@ -160,6 +160,22 @@ export default function MasukScreen() {
           onSubmitEditing={submit}
           returnKeyType="go"
         />
+
+        {galat ? (
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              marginTop: -6,
+            }}
+          >
+            <Icon name="x-circle" size={16} color={palette.vermilion} />
+            <Text style={{ flex: 1, color: palette.ink, fontFamily: font.body, fontSize: 13 }}>
+              {galat}
+            </Text>
+          </View>
+        ) : null}
 
         <InkPressable
           onPress={() => router.push("/auth/forgot-password")}
@@ -178,15 +194,6 @@ export default function MasukScreen() {
           </Text>
         </InkPressable>
       </View>
-
-      {galat ? (
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 }}>
-          <Icon name="x-circle" size={16} color={palette.vermilion} />
-          <Text style={{ flex: 1, color: palette.ink, fontFamily: font.body, fontSize: 13 }}>
-            {galat}
-          </Text>
-        </View>
-      ) : null}
 
       <View style={{ flex: 1, minHeight: 40 }} />
 
