@@ -124,7 +124,7 @@ src/
 
 - **Ikon aksi chat lebih ringkas**: tombol salin, bagikan, dan hapus di bawah gelembung Tanya Amba diperkecil agar tidak mendominasi pesan. Tetap maksimal tiga aksi per gelembung.
 - **Umpan balik pada ikon chat**: setelah ditekan, ikon salin/bagikan berubah menjadi ceklis sesaat (dengan animasi dan getaran halus) lalu kembali normal; tombol hapus memberi animasi tekan.
-- **Soal campuran Arab lebih rapi**: pada soal Tajwid yang berisi Arab dan teks biasa, bagian Arab dirata-kan kanan (RTL) sedangkan teks biasa tetap di kiri.
+- **Soal campuran Arab lebih rapi**: potongan Arab di tengah kalimat tampil inline dengan font Arab dan arah RTL-nya sendiri, sehingga kalimat tetap utuh dan mengalir rata kiri; teks Arab penuh (ayat/contoh bacaan) tetap rata kanan RTL. Aturan yang sama berlaku untuk pilihan jawaban A–D.
 - **Ukuran dan pembersihan "Hapus cache" lebih akurat**: perhitungan menyusuri seluruh subfolder cache, dan pembersihan melanjutkan walau satu berkas gagal dihapus, sehingga angkanya mendekati pengaturan Android.
 - **Jadwal diverifikasi setelah disimpan**: aplikasi memeriksa bahwa jadwal benar-benar tersimpan di sistem dan menampilkan pesan bila gagal, bukan diam saja.
 - **Daftar hari dirapikan**: nama hari (Senin–Minggu) pada layar Pengingat belajar kini rata tengah sehingga semua sejajar.

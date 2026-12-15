@@ -5,6 +5,7 @@ import { useInk } from "../../src/theme/useInk";
 import { Icon } from "./Icon";
 import { InkPressable } from "./InkPressable";
 import { InkShadow } from "./InkShadow";
+import { TeksCampuran } from "./TeksCampuran";
 
 export type OptionState = "idle" | "selected" | "correct" | "wrong";
 
@@ -77,7 +78,8 @@ export function OptionRow({
           <Text style={{ color: boxFg, fontFamily: font.bodyBold, fontSize: 14 }}>{letter}</Text>
         )}
       </View>
-      <Text
+      <TeksCampuran
+        teks={text}
         style={{
           flex: 1,
           color: palette.ink,
@@ -85,9 +87,8 @@ export function OptionRow({
           fontSize: 15,
           lineHeight: 21,
         }}
-      >
-        {text}
-      </Text>
+        gayaArab={{ fontSize: 17, lineHeight: 26 }}
+      />
     </View>
   );
 

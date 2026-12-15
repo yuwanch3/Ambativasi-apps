@@ -22,6 +22,7 @@ export { SegmentedBar } from "./SegmentedBar";
 export { Stamp } from "./Stamp";
 export type { StampKey } from "./Stamp";
 export { StreakPill } from "./StreakPill";
+export { TeksCampuran } from "./TeksCampuran";
 export { InkTabBar } from "./TabBar";
 export { UserAvatar } from "./UserAvatar";
 export { WeekStrip } from "./WeekStrip";
