@@ -1,5 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import Constants from "expo-constants";
 import * as FileSystem from "expo-file-system/legacy";
+import * as IntentLauncher from "expo-intent-launcher";
 import * as Notifications from "expo-notifications";
 import { Linking, Platform } from "react-native";
 
@@ -132,6 +134,66 @@ export async function bukaPengaturanAplikasi(): Promise<void> {
   }
 }
 
+const PAKET_APLIKASI = Constants.expoConfig?.android?.package ?? "org.misa.ambativasi";
+
+async function bukaIntent(aksi: string, params?: IntentLauncher.IntentLauncherParams): Promise<void> {
+  if (Platform.OS !== "android") return;
+  try {
+    await IntentLauncher.startActivityAsync(aksi, params);
+  } catch (e) {
+    console.log(`Gagal membuka pengaturan ${aksi}`, e);
+    await bukaPengaturanAplikasi();
+  }
+}
+
+/** Pengaturan notifikasi khusus aplikasi ini. */
+export async function bukaPengaturanNotifikasiAplikasi(): Promise<void> {
+  await bukaIntent("android.settings.APP_NOTIFICATION_SETTINGS", {
+    extra: {
+      "android.provider.extra.APP_PACKAGE": PAKET_APLIKASI,
+      app_package: PAKET_APLIKASI,
+    },
+  });
+}
+
+/** Izin "alarm & pengingat" (Android 12+); tanpa ini alarm bisa tertunda. */
+export async function bukaPengaturanAlarmTepat(): Promise<void> {
+  await bukaIntent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", {
+    data: `package:${PAKET_APLIKASI}`,
+  });
+}
+
+/** Minta pengecualian optimasi baterai agar alarm tidak dimatikan sistem. */
+export async function mintaAbaikanOptimasiBaterai(): Promise<void> {
+  await bukaIntent("android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", {
+    data: `package:${PAKET_APLIKASI}`,
+  });
+}
+
+/**
+ * Status channel notifikasi: "diblokir" bila pengguna mematikan notifikasi
+ * aplikasi (importance NONE) walau izin sistem masih terlihat diberikan.
+ */
+export async function statusChannelNotifikasi(): Promise<"ok" | "diblokir" | "belum-ada"> {
+  if (Platform.OS !== "android") return "ok";
+  try {
+    const channel = await Notifications.getNotificationChannelAsync(CHANNEL_ID);
+    if (!channel) return "belum-ada";
+    return channel.importance === Notifications.AndroidImportance.NONE ? "diblokir" : "ok";
+  } catch {
+    return "belum-ada";
+  }
+}
+
+/** Buat channel Android tanpa meminta izin (aman dipanggil dari layar). */
+export async function siapkanChannelNotifikasi(): Promise<void> {
+  try {
+    await siapkanChannel();
+  } catch (e) {
+    console.log("Gagal menyiapkan channel notifikasi", e);
+  }
+}
+
 /** Label zona waktu perangkat, mis. "WIB (GMT+7)". */
 export function labelZonaWaktu(): string {
   try {
@@ -253,6 +315,13 @@ export async function syncNotifikasi(
         console.log(`Gagal menjadwalkan pengingat hari ke-${item.hari}`, err);
       }
     }
+
+    // Pastikan sistem benar-benar menyimpan jadwal, bukan hanya tidak error.
+    const adaHariAktif = daftar.some((item) => item.aktif);
+    if (adaHariAktif) {
+      const tersimpan = await Notifications.getAllScheduledNotificationsAsync();
+      if (tersimpan.length === 0) semuaBerhasil = false;
+    }
     return semuaBerhasil;
   } catch (err) {
     console.log("Gagal menjadwalkan notifikasi sistem", err);
@@ -309,22 +378,35 @@ export function formatJam(hour: number, minute: number): string {
   return `${String(hour).padStart(2, "0")}.${String(minute).padStart(2, "0")}`;
 }
 
+function gabungPath(induk: string, nama: string): string {
+  return induk.endsWith("/") ? `${induk}${nama}` : `${induk}/${nama}`;
+}
+
+/** Jumlahkan ukuran file di dalam folder secara rekursif (termasuk subfolder). */
+async function ukuranFolder(uri: string): Promise<number> {
+  const info = await FileSystem.getInfoAsync(uri);
+  if (!info.exists) return 0;
+  if (!info.isDirectory) return info.size ?? 0;
+
+  const entries = await FileSystem.readDirectoryAsync(uri);
+  let total = 0;
+  for (const entry of entries) {
+    total += await ukuranFolder(gabungPath(uri, entry));
+  }
+  return total;
+}
+
+function formatUkuran(bytes: number): string {
+  if (bytes === 0) return "0.0 KB";
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 /** Ukuran cache sementara, untuk baris "Hapus cache". */
 export async function hitungCache(): Promise<string> {
   try {
     if (!FileSystem.cacheDirectory) return "0.0 KB";
-    const files = await FileSystem.readDirectoryAsync(FileSystem.cacheDirectory);
-    let totalBytes = 0;
-    for (const file of files) {
-      const fileUri = `${FileSystem.cacheDirectory}${file}`;
-      const fileInfo = await FileSystem.getInfoAsync(fileUri);
-      if (fileInfo.exists && !fileInfo.isDirectory && fileInfo.size) {
-        totalBytes += fileInfo.size;
-      }
-    }
-    if (totalBytes === 0) return "0.0 KB";
-    if (totalBytes < 1024 * 1024) return `${(totalBytes / 1024).toFixed(1)} KB`;
-    return `${(totalBytes / (1024 * 1024)).toFixed(1)} MB`;
+    return formatUkuran(await ukuranFolder(FileSystem.cacheDirectory));
   } catch (e) {
     console.log("Gagal menghitung ukuran cache", e);
     return "0.0 KB";
@@ -333,16 +415,25 @@ export async function hitungCache(): Promise<string> {
 
 /** Hapus cache sistem + kunci AsyncStorage sementara, tanpa menyentuh sesi. */
 export async function hapusCache(): Promise<void> {
-  try {
-    if (FileSystem.cacheDirectory) {
+  if (FileSystem.cacheDirectory) {
+    try {
       const files = await FileSystem.readDirectoryAsync(FileSystem.cacheDirectory);
       for (const file of files) {
-        await FileSystem.deleteAsync(`${FileSystem.cacheDirectory}${file}`, {
-          idempotent: true,
-        });
+        // Satu berkas yang gagal dihapus tidak boleh menghentikan sisanya.
+        try {
+          await FileSystem.deleteAsync(`${FileSystem.cacheDirectory}${file}`, {
+            idempotent: true,
+          });
+        } catch (e) {
+          console.log(`Gagal menghapus cache ${file}`, e);
+        }
       }
+    } catch (e) {
+      console.log("Gagal membaca folder cache", e);
     }
+  }
 
+  try {
     const allKeys = await AsyncStorage.getAllKeys();
     const essentialKeys = [
       "userSession",
@@ -360,6 +451,6 @@ export async function hapusCache(): Promise<void> {
       await AsyncStorage.multiRemove(cacheKeys);
     }
   } catch (e) {
-    console.log("Gagal membersihkan cache", e);
+    console.log("Gagal membersihkan cache AsyncStorage", e);
   }
 }

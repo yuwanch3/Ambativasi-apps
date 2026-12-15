@@ -42,6 +42,60 @@ function adaJawaban(jawaban: QuizAnswer | undefined): boolean {
   return jawaban.trim() !== "";
 }
 
+/** Potongan huruf Arab beserta harakat dan tanda baca khususnya. */
+const POLA_ARAB = /([\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)/;
+
+/**
+ * Teks soal campuran: bagian Arab dirata-kan kanan (RTL), teks biasa tetap
+ * di kiri. Soal yang seluruhnya non-Arab memakai gaya lama.
+ */
+function TeksSoal({ teks }: { teks: string }) {
+  const { palette, font } = useInk();
+  const jepang = isJapaneseText(teks);
+  const potongan = teks
+    .split(POLA_ARAB)
+    .map((bagian) => bagian.trim())
+    .filter(Boolean);
+  const adaArab = potongan.some((bagian) => isArabicText(bagian));
+
+  const gayaBiasa = jepang
+    ? { color: palette.ink, fontFamily: font.jp, fontSize: 20, lineHeight: 31 }
+    : { color: palette.ink, fontFamily: font.display, fontSize: 26, lineHeight: 33 };
+
+  if (!adaArab) {
+    return <Text style={gayaBiasa}>{teks}</Text>;
+  }
+
+  return (
+    <View style={{ gap: 6 }}>
+      {potongan.map((bagian, index) =>
+        isArabicText(bagian) ? (
+          <Text
+            key={`${index}-arab`}
+            style={{
+              color: palette.ink,
+              fontFamily: font.arab,
+              fontSize: 26,
+              lineHeight: 42,
+              textAlign: "right",
+              writingDirection: "rtl",
+            }}
+          >
+            {bagian}
+          </Text>
+        ) : (
+          <Text
+            key={`${index}-biasa`}
+            style={{ ...gayaBiasa, textAlign: "left", writingDirection: "ltr" }}
+          >
+            {bagian}
+          </Text>
+        ),
+      )}
+    </View>
+  );
+}
+
 export default function SoalScreen() {
   const { palette, font } = useInk();
   const { language, tr } = useLanguage();
@@ -239,8 +293,6 @@ export default function SoalScreen() {
   const sudahDiperiksa = Boolean(diperiksa[indeks]);
   const jawabanSekarang = jawaban[indeks];
   const benarSekarang = checkAnswer(soal, jawabanSekarang);
-  const arab = isArabicText(soal.pertanyaan);
-  const jepang = isJapaneseText(soal.pertanyaan);
 
   const ubahJawaban = (nilai: QuizAnswer) => {
     setJawaban((lama) => ({ ...lama, [indeks]: nilai }));
@@ -318,24 +370,7 @@ export default function SoalScreen() {
         <Chip label={`${typeLabel(soal.tipe_soal, language)} · ${labelSeri(seri.nomor, language)}`} selected />
       </View>
 
-      <Text
-        style={
-          arab
-            ? {
-                color: palette.ink,
-                fontFamily: font.arab,
-                fontSize: 26,
-                lineHeight: 42,
-                textAlign: "right",
-                writingDirection: "rtl",
-              }
-            : jepang
-              ? { color: palette.ink, fontFamily: font.jp, fontSize: 20, lineHeight: 31 }
-              : { color: palette.ink, fontFamily: font.display, fontSize: 26, lineHeight: 33 }
-        }
-      >
-        {soal.pertanyaan}
-      </Text>
+      <TeksSoal teks={soal.pertanyaan} />
 
       <View style={{ marginTop: 22 }}>
         {soal.tipe_soal === "fill_blank" ? (

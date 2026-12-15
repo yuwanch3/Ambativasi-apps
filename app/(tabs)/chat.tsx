@@ -1,8 +1,17 @@
 import * as Clipboard from "expo-clipboard";
+import * as Haptics from "expo-haptics";
 import type { Href } from "expo-router";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, Share, Text, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  Animated,
+  ScrollView,
+  Share,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import Toast from "react-native-toast-message";
 
 import {
@@ -25,33 +34,66 @@ function TombolAksi({
   ikon,
   label,
   onPress,
+  umpanBalik = "centang",
 }: {
   ikon: IconName;
   label: string;
   onPress: () => void;
+  /** "centang": ikon berubah jadi ceklis sesaat; "pulsa": hanya animasi tekan. */
+  umpanBalik?: "centang" | "pulsa";
 }) {
   const { palette } = useInk();
+  const skala = useRef(new Animated.Value(1)).current;
+  const [berhasil, setBerhasil] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  const tekan = () => {
+    void Haptics.selectionAsync().catch(() => {});
+    Animated.sequence([
+      Animated.timing(skala, { toValue: 0.82, duration: 70, useNativeDriver: true }),
+      Animated.spring(skala, { toValue: 1.12, friction: 3, tension: 180, useNativeDriver: true }),
+      Animated.spring(skala, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }),
+    ]).start();
+
+    onPress();
+
+    if (umpanBalik === "centang") {
+      if (timer.current) clearTimeout(timer.current);
+      setBerhasil(true);
+      timer.current = setTimeout(() => setBerhasil(false), 1400);
+    }
+  };
+
   return (
-    <InkPressable
-      onPress={onPress}
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-      style={{
-        width: 36,
-        height: 36,
-        minHeight: 36,
-        borderRadius: 999,
-        borderWidth: 1.5,
-        borderColor: palette.ink,
-        backgroundColor: palette.white,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-      pressedStyle={{ transform: [{ translateY: 1 }], opacity: 0.75 }}
-    >
-      <Icon name={ikon} size={16} />
-    </InkPressable>
+    <Animated.View style={{ transform: [{ scale: skala }] }}>
+      <InkPressable
+        onPress={tekan}
+        accessibilityLabel={label}
+        accessibilityRole="button"
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        style={{
+          width: 28,
+          height: 28,
+          minHeight: 28,
+          borderRadius: 999,
+          borderWidth: 1.5,
+          borderColor: palette.ink,
+          backgroundColor: berhasil ? palette.mark : palette.white,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+        pressedStyle={{ opacity: 0.8 }}
+      >
+        <Icon name={berhasil ? "check" : ikon} size={13} />
+      </InkPressable>
+    </Animated.View>
   );
 }
 
@@ -93,13 +135,19 @@ function BarisAksi({
         flexDirection: "row",
         alignItems: "center",
         justifyContent: rata === "kanan" ? "flex-end" : "flex-start",
-        gap: 8,
+        gap: 6,
+        paddingTop: 2,
       }}
     >
       <TombolAksi ikon="copy" label={tr("Salin teks", "Copy text")} onPress={salin} />
       <TombolAksi ikon="share-2" label={tr("Bagikan teks", "Share text")} onPress={bagikan} />
       {onHapus ? (
-        <TombolAksi ikon="trash-2" label={tr("Hapus pesan", "Delete message")} onPress={onHapus} />
+        <TombolAksi
+          ikon="trash-2"
+          label={tr("Hapus pesan", "Delete message")}
+          onPress={onHapus}
+          umpanBalik="pulsa"
+        />
       ) : null}
     </View>
   );

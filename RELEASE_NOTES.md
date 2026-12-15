@@ -1,12 +1,13 @@
-## Ambativasi v1.2.6
+## Ambativasi v1.2.7
 
-- **Masuk dengan email atau username**: kolom pertama di layar Masuk sekarang menerima keduanya, dengan label "Email dan Username". Pesan galat membedakan "Password salah" dan "Email atau username tidak terdaftar".
-- **Notifikasi pengingat lebih andal**: notifikasi tetap tampil walau aplikasi sedang dibuka, izin notifikasi diminta dan statusnya terlihat di layar Pengingat belajar, channel suara `ding` dibuat ulang, dan jadwal disinkronkan otomatis saat aplikasi dibuka.
-- **Tombol "Tes notifikasi (5 detik)"**: melihat langsung judul, isi, ikon, dan suara notifikasi. Layar Pengingat belajar juga menampilkan jumlah pengingat terjadwal serta zona waktu HP (mis. `WIB (GMT+7)`).
-- **Ikon notifikasi baru** (siluet putih transparan) dan izin alarm tepat waktu untuk Android 12+.
-- **Suara**: `click.mp3` yang tidak terpakai dihapus; suara Tilawah dan suara notifikasi `ding` tetap ada.
-- **Chat Tanya Amba lebih fungsional**: teks setiap gelembung chat bisa ditekan lama untuk memilih dan menyalin (menu bawaan Android), dan di bawah tiap gelembung tersedia maksimal tiga tombol ikon: salin, bagikan, serta hapus pesan (dengan konfirmasi).
+- **Ikon aksi chat lebih ringkas**: tombol salin, bagikan, dan hapus di bawah gelembung Tanya Amba diperkecil (tetap maksimal tiga aksi per gelembung).
+- **Umpan balik ikon chat**: ikon salin/bagikan berubah jadi ceklis sesaat setelah ditekan, lengkap dengan animasi dan getaran halus.
+- **Soal campuran Arab**: pada soal Tajwid, bagian Arab rata kanan sedangkan teks biasa tetap di kiri.
+- **Ukuran dan pembersihan "Hapus cache" lebih akurat**: cache dihitung sampai ke subfolder dan pembersihan melanjutkan walau ada berkas yang gagal dihapus.
+- **Pengaturan notifikasi bisa dibuka dari aplikasi**: pengaturan notifikasi Ambativasi, izin alarm tepat waktu, dan pengecualian optimasi baterai. Channel notifikasi yang diblokir juga ditampilkan.
+- **Jadwal pengingat diverifikasi**: bila sistem gagal menyimpan jadwal, aplikasi memberi pesan yang jelas.
+- **Catatan Realme/Oppo/Vivo**: aktifkan Auto-start dan izinkan aktivitas latar belakang untuk Ambativasi agar pengingat tidak dihentikan sistem.
 
-APK dan source ZIP tersedia di bawah. Pasang versi ini menimpa 1.2.5.
+Untuk mencoba notifikasi: buka **Pengaturan → Pengingat belajar**, lalu tekan **Tes notifikasi (5 detik)**. Jika belum muncul, buka tombol pengaturan notifikasi di layar yang sama dan pastikan notifikasi serta alarm tepat waktu diizinkan.
 
-Catatan server: login lewat username aktif setelah `login.php` terbaru diunggah ke `ambativasi-api`.
+APK dan source ZIP tersedia di bawah. Pasang versi ini menimpa 1.2.6.

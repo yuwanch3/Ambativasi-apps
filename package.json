@@ -1,7 +1,7 @@
 {
   "name": "ambativasi",
   "main": "expo-router/entry",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
@@ -34,6 +34,7 @@
     "expo-image": "~3.0.11",
     "expo-image-manipulator": "~14.0.8",
     "expo-image-picker": "~17.0.11",
+    "expo-intent-launcher": "~13.0.8",
     "expo-linear-gradient": "~15.0.8",
     "expo-linking": "~8.0.12",
     "expo-navigation-bar": "~5.0.10",

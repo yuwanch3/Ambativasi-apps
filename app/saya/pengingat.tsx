@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 
 import {
   Icon,
@@ -15,15 +15,20 @@ import {
 import { useLanguage } from "../../context/LanguageContext";
 import { useInk } from "../../src/theme";
 import {
+  bukaPengaturanAlarmTepat,
   bukaPengaturanAplikasi,
+  bukaPengaturanNotifikasiAplikasi,
   formatJam,
   jumlahJadwalNotifikasi,
   kirimNotifikasiTes,
   labelZonaWaktu,
+  mintaAbaikanOptimasiBaterai,
   muatPengingat,
+  siapkanChannelNotifikasi,
   siapkanNotifikasi,
   simpanDaftar,
   simpanMaster,
+  statusChannelNotifikasi,
   statusIzinNotifikasi,
   syncNotifikasi,
   type HariPengingat,
@@ -42,13 +47,16 @@ export default function PengingatScreen() {
   const [menit, setMenit] = useState("00");
   const [galat, setGalat] = useState<string | null>(null);
   const [izin, setIzin] = useState<IzinNotifikasi>("undetermined");
+  const [channel, setChannel] = useState<"ok" | "diblokir" | "belum-ada">("belum-ada");
   const [jumlahJadwal, setJumlahJadwal] = useState(0);
   const [tesSibuk, setTesSibuk] = useState(false);
   const [pesanTes, setPesanTes] = useState<{ teks: string; galat: boolean } | null>(null);
   const zonaWaktu = labelZonaWaktu();
 
   const segarkanStatus = useCallback(async () => {
+    await siapkanChannelNotifikasi();
     setIzin(await statusIzinNotifikasi());
+    setChannel(await statusChannelNotifikasi());
     setJumlahJadwal(await jumlahJadwalNotifikasi());
   }, []);
 
@@ -68,7 +76,16 @@ export default function PengingatScreen() {
   const simpan = async (baru: HariPengingat[], masterAktif = aktif) => {
     setDaftar(baru);
     await simpanDaftar(baru);
-    await syncNotifikasi(baru, masterAktif, language);
+    const berhasil = await syncNotifikasi(baru, masterAktif, language);
+    if (!berhasil && masterAktif && baru.some((item) => item.aktif)) {
+      setPesanTes({
+        teks: tr(
+          "Jadwal gagal disimpan sistem. Buka pengaturan notifikasi di bawah, lalu coba lagi.",
+          "The system could not save the schedule. Open notification settings below and try again.",
+        ),
+        galat: true,
+      });
+    }
     await segarkanStatus();
   };
 
@@ -291,6 +308,47 @@ export default function PengingatScreen() {
             <Text style={{ flex: 1, color: palette.mute, fontFamily: font.body, fontSize: 13 }}>
               {tr("Jam mengikuti zona waktu HP: ", "Times follow your phone time zone: ")}
               {zonaWaktu}
+            </Text>
+          </View>
+        ) : null}
+
+        {channel === "diblokir" ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Icon name="bell-off" size={16} color={palette.vermilion} />
+            <Text style={{ flex: 1, color: palette.ink, fontFamily: font.body, fontSize: 13 }}>
+              {tr(
+                "Notifikasi Ambativasi dimatikan di pengaturan Android.",
+                "Ambativasi notifications are turned off in Android settings.",
+              )}
+            </Text>
+          </View>
+        ) : null}
+
+        {Platform.OS === "android" ? (
+          <View style={{ gap: 8 }}>
+            <InkButton
+              label={tr("Buka pengaturan notifikasi", "Open notification settings")}
+              variant="secondary"
+              small
+              onPress={bukaPengaturanNotifikasiAplikasi}
+            />
+            <InkButton
+              label={tr("Izinkan alarm tepat waktu", "Allow exact alarms")}
+              variant="secondary"
+              small
+              onPress={bukaPengaturanAlarmTepat}
+            />
+            <InkButton
+              label={tr("Matikan optimasi baterai", "Turn off battery optimization")}
+              variant="secondary"
+              small
+              onPress={mintaAbaikanOptimasiBaterai}
+            />
+            <Text style={{ color: palette.mute, fontFamily: font.body, fontSize: 12, lineHeight: 18 }}>
+              {tr(
+                "Di Realme/Oppo/Vivo: aktifkan Auto-start dan izinkan aktivitas latar belakang untuk Ambativasi, agar pengingat tidak dimatikan sistem.",
+                "On Realme/Oppo/Vivo: enable Auto-start and allow background activity for Ambativasi so the system doesn't stop reminders.",
+              )}
             </Text>
           </View>
         ) : null}

@@ -2,7 +2,7 @@
 
 **Ambativasi** adalah aplikasi mobile belajar yang menggabungkan **materi pembelajaran**, **latihan soal (ujian)**, dan **latihan membaca Al-Qur'an berbasis suara** dalam satu platform. Dibangun dengan **React Native (Expo SDK 54)** dan memanfaatkan **backend API + database terpusat** sehingga progres belajar tersinkron di semua perangkat. Tampilan memakai sistem desain **Tinta** dengan mode terang dan gelap.
 
-> **Versi saat ini:** 1.2.6 · Package: `org.misa.ambativasi`
+> **Versi saat ini:** 1.2.7 · Package: `org.misa.ambativasi`
 
 ---
 
@@ -120,7 +120,17 @@ src/
 
 ## Changelog
 
-### v1.2.6 (terbaru)
+### v1.2.7 (terbaru)
+
+- **Ikon aksi chat lebih ringkas**: tombol salin, bagikan, dan hapus di bawah gelembung Tanya Amba diperkecil agar tidak mendominasi pesan. Tetap maksimal tiga aksi per gelembung.
+- **Umpan balik pada ikon chat**: setelah ditekan, ikon salin/bagikan berubah menjadi ceklis sesaat (dengan animasi dan getaran halus) lalu kembali normal; tombol hapus memberi animasi tekan.
+- **Soal campuran Arab lebih rapi**: pada soal Tajwid yang berisi Arab dan teks biasa, bagian Arab dirata-kan kanan (RTL) sedangkan teks biasa tetap di kiri.
+- **Ukuran dan pembersihan "Hapus cache" lebih akurat**: perhitungan menyusuri seluruh subfolder cache, dan pembersihan melanjutkan walau satu berkas gagal dihapus, sehingga angkanya mendekati pengaturan Android.
+- **Akses pengaturan notifikasi dari aplikasi**: tombol langsung ke pengaturan notifikasi Ambativasi, izin alarm tepat waktu (Android 12+), dan pengecualian optimasi baterai. Status channel notifikasi yang diblokir ikut ditampilkan, plus catatan Auto-start untuk Realme/Oppo/Vivo.
+- **Jadwal diverifikasi setelah disimpan**: aplikasi memeriksa bahwa jadwal benar-benar tersimpan di sistem dan menampilkan pesan bila gagal, bukan diam saja.
+- **Perbaikan kecil**: izin `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` ditambahkan untuk tombol optimasi baterai.
+
+### v1.2.6
 
 - **Masuk dengan email atau username**: kolom pertama di layar Masuk menerima keduanya (label "Email dan Username"), sehingga pengguna tidak perlu mengingat email yang dipakai saat mendaftar. Pesan galat membedakan "Password salah" dan "Email atau username tidak terdaftar". Server `login.php` menerima `identifier` sekaligus tetap kompatibel dengan payload `email` versi lama.
 - **Notifikasi pengingat diperbaiki**: handler notifikasi dipasang agar pengingat tetap tampil (dengan suara `ding`) walau aplikasi sedang dibuka; izin notifikasi diminta dan statusnya ditampilkan; channel Android dibuat ulang (`v6`) supaya pengaturan suara benar; jadwal disinkronkan ulang saat aplikasi dibuka tanpa dialog izin.
